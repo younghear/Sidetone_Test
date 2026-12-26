@@ -1,0 +1,295 @@
+---
+name: schematic-routing-rules
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over silkscreen/designator/value/net-label/net-flag/comment text, no overlapping silkscreen labels, short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+---
+
+# Schematic Routing Rules (JLCEDA / EasyEDA Pro)
+
+Re-layout and re-route a schematic so it reads well and is electrically identical to the
+original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
+
+## The 13 rules (condensed)
+
+These are the acceptance criteria. Every routing decision must be justified against them.
+
+1. No wire may pass over a symbol body **or its pin marks** (the pin bar + pin number).
+2. Prefer short wires; connect locally. Do not route a long wire across the sheet when a
+   nearby path or a label exists.
+3. Prefer horizontal/vertical only; corners at right angles; no diagonal segments, no
+   zig-zag garbage.
+4. Crossings: re-route to avoid them (move a bend, move a part). If unavoidable, leave the
+   crossing for a human to judge — never draw a wire across the entire sheet.
+5. Wire each functional group compactly; **cross-module signals use a NetLabel** instead of
+   a wire that spans the sheet.
+6. Power and ground branch locally near the consumer; no single supply wire runs across
+   several modules.
+7. Op-amps and resistor networks: connect locally, never route them far away.
+8. Keep the signal flow legible: audio path, PSTN path and digital/control path each stay
+   in their own region and do not interleave.
+9. Do not draw a long detour just to have zero crossings: short first, no body crossing,
+   readability first.
+10. **Ground and power must use the dedicated power-flag symbol** (`addNetFlag`), never
+    only a NetLabel.
+11. Parallel wire spacing: reasonable pitch — not glued together, not absurdly far apart.
+12. **Silkscreen and label legibility: text must never be covered by a wire or a component.**
+    Every visible text box — component designator (`Designator`), value/part text (`Name` on
+    the component), pin name / pin number, NetLabel text, NetFlag name text, and free comment
+    text — must stay clear of all wire segments and all component symbol bodies. Move the wire
+    route, the NetLabel/NetFlag anchor, or the component (or its attribute position via
+    `updateAttribute`) to resolve it; do not accept "the netlist is still correct" when a label
+    is unreadable. Pin names/numbers drawn inside their own symbol body are inherent to that
+    library symbol and are not counted as a body violation.
+13. **Silkscreen/labels must not overlap each other.** Visible text boxes (designators, values,
+    pin names/numbers, NetLabel text, NetFlag names, comments) must be pairwise disjoint with a
+    small breathing gap. Resolve by moving the attribute position (`updateAttribute`), the
+    NetLabel/NetFlag anchor, or the component — never by hiding text. Pin name/number boxes
+    belonging to the same library symbol are laid out by the symbol itself and are exempt from
+    mutual overlap.
+
+## Workflow
+
+Work on one schematic page at a time. The CLI session is stateful; pass the same session
+id to every `invoke` call.
+
+### Step 0 — Discover the CLI and the open session
+
+```
+lceda-pro --help                     # or easyeda-pro on the international build
+lceda-pro session list              # find the session that has the project open
+lceda-pro invoke --session SID --code-file route.js --timeout MS
+```
+
+The `invoke` command runs a JS module body with top-level `await`; every script must
+declare the page itself:
+
+```js
+const ID = { projectId: "PROJECT_ID", schematicName: "Schematic1", pageName: "P1" };
+```
+
+Query the API instead of guessing: `lceda-pro doc api --class-name SCH_Document`.
+Class names are the exact exported names (`SCH_Document`, `SCH_Netlist`, ...), not
+`eda.*` dotted paths.
+
+### Step 1 — Snapshot the geometry
+
+Dump every component's `get()` (anchor, rotation, pins) plus `getGeometry()`
+(pin side / length / body bbox) for every page symbol. For multi-unit parts
+(`U4A..U4D`) `get().pins` returns only that unit's pins — always filter with it,
+never with `getGeometry()`.
+
+Output a JSON like `{ "ref": { "anchor": [x,y], "rot": 0, "mir": false,
+"body": [x1,y1,x2,y2], "pins": [["1", x, y, "left", 10], ...] } }`.
+`scripts/board_model.py` builds that model from a dump; it also accepts the raw CLI
+shape `{ "value": { "comps": [ { "ref": ..., "x": ..., "y": ..., "bbox": [...],
+"pins": [ { "no": ..., "x": ..., "y": ..., "side": ..., "len": ... } ] } ] } }` and a
+plain list of components — no pre-normalising needed.
+
+**Snapshot text boxes too (rule 12).** Run `scripts/dump_text.js` through `invoke`; it returns
+visible attribute boxes (`SCH_PrimitiveAttribute.getAll()` filtered by
+`getState_ValueVisible()`), free text boxes (`SCH_PrimitiveText.getAll()`), plus all
+`NetLabel`, `NetFlag` and `Wire` records, each with its exact `ISCH_PrimitiveBBox` from
+`eda.sch_Primitive.getPrimitivesBBox([id])`. Save the result as `text_dump.json`. The
+`[x1,y1,x2,y2]` boxes of **fixed** text (Designator, component value/Name, pin name/number,
+free comments) become `text_boxes` in `plan.json`; do **not** feed the old sheet's NetLabel /
+NetFlag boxes into the router — those are regenerated with the new wiring.
+
+### Step 2 — Snapshot the truth netlist
+
+Take the original netlist (before touching wires) as the single source of truth:
+
+```
+lceda-pro invoke ... then eda.sch_Netlist.getNetlist("JLCEDA")
+```
+
+**The return value is a JSON string**, not an object — `JSON.parse` it first.
+`components[ggeN].pinInfoMap[pin].net` holds the net name; empty string = unconnected.
+Save `{ netName: ["REF-pin", ...] }` as `nets_truth.json` and never edit it.
+
+### Step 3 — Re-layout the components (optional but recommended)
+
+Move parts into functional zones (PSTN front-end, detection, hook/bridge, op-amps + RX,
+TX PWM, MIC/op-amp, power, amplifier, MCU/headers). Keep ~30–40 px gaps; overlaps must be
+empty and tight (under 20 px) gaps flagged. Move with
+
+```
+eda.sch_SourcePrimitiveComponent.update({...ID, primitiveId, x, y})
+```
+
+only for components whose anchor actually changes. Then re-read `get()` for new pin
+coordinates — never reuse pre-move coordinates.
+
+### Step 4 — Route with the A* orthogonal router
+
+`scripts/route_schematic.py` implements this in one pass. Its strategy:
+
+- Every pin of every wired net first gets a short escape stub (`stub`, 10–20 px along the
+  pin's outward side) — reserve all stubs **before** any A* so no stub can be stolen.
+- Classify nets:
+  - **PWR** (ground/supply nets) → stub + `addNetFlag` (type `Ground` / `Power`) at the stub
+    end. Never a wire between them.
+  - **LABEL** (cross-module signals) → stub + `addNetLabel` at the stub end.
+  - **SINGLE** (one-pin nets) → stub + `addNetLabel`; when `single` is omitted from the
+    plan every one-pin net is treated this way automatically.
+  - **EXPLICIT** (`explicit` list: hand-laid buses, e.g. a keypad) → stub per pin + the
+    given polyline(s); excluded from A*.
+  - **DIRECT** (everything else inside a module) → A* orthogonal route between the stubs.
+- A* moves on a lattice (5 px in the reference), penalises bends (`bend≈0.9`), and
+  refuses: foreign-net occupied cells, symbol bodies (true bbox, not a padded halo),
+  foreign pin bars, pins sitting between lattice samples (sample at 1 px granularity),
+  foreign-net rays out of a pin, and **fixed text boxes** (`plan.text_boxes`, with
+  `plan.text_margin`, default 2 px) so rule 12 is satisfied by construction. When
+  `text_boxes` is present, NetLabel/NetFlag placement also checks that the generated
+  label text does not land on a fixed text box or a component body. If a pin escape is
+  blocked by its own component's designator/value text, move that attribute with
+  `updateAttribute` (or widen `stub_dists`) rather than cutting through the text.
+- Pin bars: a wire of another net must not touch the pin's outward stub either; the pin
+  tip itself is allowed only for its own net.
+
+### Step 5 — Merge overlapping wires
+
+Multi-pin nets routed "root to each pin" overlay the same corridor several times. Merge
+each net's polylines into the **union of unit-length segments**, but keep a break point at
+**every pin coordinate and every original wire endpoint** — the CAD connectivity engine
+only joins at endpoints, a pin in the middle of a merged segment silently loses its
+connection (this is exactly how `R1-1` and `G1-1` were lost once).
+
+`scripts/merge_wires.py` does the union + break points.
+
+### Step 6 — Write back
+
+Order matters:
+
+1. `getElementsInRegion(... types:["NetLabel"])` → `removeNetLabel` for each
+2. same for `"NetFlag"` → `removeNetFlag`
+3. same for `"Wire"` → `removeWire`
+
+Then add: wires first (`sch_SourcePrimitiveWire.add({...ID, line, net})` — a polyline,
+segments must be axis-aligned, one `net` per call), then labels
+(`sch_SourcePrimitiveAttribute.addNetLabel({...ID, net, x, y, rotation, mirror})`), then
+flags (`sch_SourcePrimitiveComponent.addNetFlag({...ID, type:"Ground"|"Power", net, x, y,
+rotation, mirror})`).
+
+Finish with:
+
+```js
+await eda.sch_SourceDocument.waitForPersistReady({ projectId, timeoutMs: 120000 });
+await eda.sch_Document.waitForAllDocsConsistent({ ...ID, timeoutMs: 120000 });
+await eda.sch_Document.save({ ...ID });
+```
+
+and `format validate --file PATH/TO/P1.esch2` — the CANVAS warning and REF_UNVERIFIABLE info are
+pre-existing baseline noise on this project; anything else is a real error.
+
+### Step 7 — Verify before declaring done
+
+1. **Netlist equals truth** — re-run the JLCEDA netlist export and diff pin-by-pin
+   against `nets_truth.json`: same net count, same pin count per net, zero wrong/extra/
+   missing. `scripts/verify_netlist.py` does the comparison.
+2. **Geometry audit** — diagonals 0, body crossings 0, pin-bar hits 0, cross-net
+   overlap 0, component overlaps `[]`.
+3. **Text-occlusion audit (rules 12 & 13)** — run `scripts/audit_text.py text_dump.json geom.json`.
+   It re-checks every visible text box against every wire segment and every component body
+   (rule 12), and text boxes against each other (rule 13). Require **0 real violations** (only
+   the `inherent` pin-name/pin-number-inside-own-symbol cases may remain). If a designator or value text
+   is misplaced rather than the wire, move it with
+   `eda.sch_SourcePrimitiveComponent.updateAttribute({...ID, primitiveId, key, x, y})`
+   (key = `Designator` / `Name`, never rewrite the attribute table).
+4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
+   with a transparent background, composite it on white before viewing. Zoom the editor
+   with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
+
+### Step 8 — Back up before writing
+
+`P1.esch2` is a binary-ish zip-like file. Copy it to
+PROJECT_ROOT/.workbuddy/backups/P1.esch2.bak-LABEL-YYYYMMDD-HHMM (and optionally next to
+the sheet) before any destructive step: clearing wires is destructive, moving parts is
+reversible only if you kept the snapshot.
+
+## Pitfalls already paid for
+
+- Junction dot: the renderer only puts a filled dot where 3+ wire **endpoints** meet. A
+  T-junction must have the crossing wire split at the T point into two separate `add`
+  calls — a single polyline that passes through a branch point is not a junction.
+- A crossing of two wires does not connect; only endpoint-on-segment and endpoint-on-
+  endpoint connect. Never rely on a wire crossing to join a net.
+- `getNetlist("JLCEDA")` returns a string; `getNetlist("Protel2")` returns a text with
+  component blocks and no nets when nothing is wired.
+- `getElementsInRegion` gives one flat array per type; Wire records look like
+  `{primitiveId, type:"Wire", net, line:[[x,y],...]}`.
+- NetLabel auto-attached to a wire carries a `parentId`; an explicit
+  `addNetLabel(...)` does too and can be re-created. After a rewrite, NetLabel count ==
+  wire count is normal (one display label per wire).
+- After a batch of `add`, an editor re-read can show a snapshot; closing and reopening
+  the project is the refresh.
+- Delete order = labels → flags → wires; deleting a wire takes its attached label with
+  it (so labels are deleted first to avoid wasted work and double counting).
+- **NetFlag placement renames the wire it lands on.** `addNetFlag` at a wire endpoint sets
+  that wire's `NET` to the flag's net. When relocating a colliding ground/power flag, never
+  put its anchor on a wire of a different net, or you will silently merge two nets (the
+  netlist diff will catch it). Ground flag bbox is `[x-10.5, y-19.5, x+10.5, y-9.5]`
+  (above the anchor); Power flag bbox is `[x-5.5, y+4.5, x+5.5, y+10.5]` (below).
+- **Every wire needs its own NetLabel/NetFlag**: `sch_SourcePrimitiveWire.add` gives each
+  wire an auto net like `$1Nxxxx`; the `net` argument only names the auto-created NetLabel.
+  Deleting a wire's NetLabel makes that wire fall back to `$1Nxxxx` even if its endpoints
+  touch other named wires — net names do **not** propagate through endpoint connectivity.
+  Therefore you cannot prune labels by connected component; pruning 264/398 labels broke 74
+  pins. Instead, **reduce the number of wire objects**: a polyline wire whose vertices
+  include every pin coordinate connects all those pins to the same net (verified on a 2-pin
+  resistor). Decompose each net's merged segment graph into minimal edge-disjoint trails
+  (greedy trail walk, starting at odd-degree vertices) → 398 segments became 222 polylines,
+  cutting auto NetLabels by 44% with zero netlist change. Keep every pin coordinate as an
+  explicit vertex.
+- **Auto-attached NetLabels**: `sch_SourcePrimitiveWire.add` automatically creates one
+  NetLabel per wire (EDA picks its own rotation/anchor). On dense sheets set
+  `plan["defer_label_avoidance"] = true`, then move only the offending labels with
+  `updateNetLabel({...ID, primitiveId, x, y, rotation})` after writing, using the exact
+  measured bbox width/height; this is faster and more reliable than forcing A* detours.
+  For a clean sheet, run a **global placement pass** for all labels: force `rotation: 0`
+  (horizontal), search endpoints of the label's parent wire in 5 px steps, reject any
+  candidate intersecting fixed text / NetFlag bbox / symbol body / wire segment / already
+  placed label, and add forbidden corridors around dense header pairs so labels sit outside
+  the pin-number strips. `updateNetLabel` changes only display position, not the binding.
+- **NetFlag cleanup**: `addNetFlag` overwrites the net of the wire it lands on, so relocate
+  only onto same-net wire points. Redundant ground/power flags in dense areas can simply be
+  removed (each wire keeps its own NetLabel, and the net still has other flags nearby) —
+  this avoids stacked/overlapping flag symbols. Rotating a NetFlag (`rotation: 90/180/270`)
+  produces unreliable `getPrimitivesBBox` offsets; keep `rotation: 0`.
+- **Rule 13 audit scope**: `audit_text.py` now checks *all* visible text boxes pairwise
+  (including `NETLABEL` and `NETFLAG`) with a 1.5 px breathing gap, not just fixed text.
+- Attribute dedup: a NetLabel's text appears both as a `Name` attribute (value = net name,
+  parent = Wire id) and as a NetLabel item; a NetFlag's designator appears both as a
+  `Designator` attribute and a NetFlag item. `audit_text.py` keeps only one of each.
+
+## Resources
+
+- `scripts/board_model.py` — build the pin/body/net model from a geometry dump and a
+  truth netlist.
+- `scripts/route_schematic.py` — the A* orthogonal router + net classification +
+  escape-stub reservation (reference implementation, Python 3, stdlib only).
+- `scripts/merge_wires.py` — union of collinear/overlapping wire segments with pin
+  break points.
+- `scripts/verify_netlist.py` — truth-vs-current netlist comparison.
+- `scripts/dump_text.js` — CLI JS to dump visible text boxes + NetLabel/NetFlag/Wire records
+  with exact `getPrimitivesBBox` boxes (rule-12 input).
+- `scripts/audit_text.py` — rule-12 audit: wire/body/text occlusion report.
+- `references/eda-api.md` — the CLI calls and argument shapes that were verified to
+  work, plus the failure modes seen on this project.
+
+### Running the scripts end to end
+
+```
+lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
+python scripts/audit_text.py text_dump.json geom.json            # rule-12 baseline
+python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
+python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
+python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
+```
+
+`plan.json` keys: `grid`, `bounds`, `body_margin`, `stub_dists`, `bend_penalty`,
+`pwr` (net -> `Ground`/`Power`), `label`, `single`, `explicit`, plus rule-12 keys
+`text_boxes` (list of `{kind, label, rect:[x1,y1,x2,y2]}` for fixed text, from
+`dump_text.js`) and `text_margin` (default 2). See the docstring of `route_schematic.py`.
+Verified on the reference project: the router reproduces the
+hand-tuned v8 result exactly — 287 wires (222 stub + 57 link + 8 bus), 53 labels,
+65 flags, 0 failures; merged 346 segments, identical per-net segment sets; and the
+merged netlist matches `nets_truth.json` pin-for-pin (222 pins / 78 nets).
