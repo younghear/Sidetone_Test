@@ -1,0 +1,35 @@
+======================================================================
+TEST: case1_audit_text.py
+--- Case 1 positive: clean routed sheet (Schematic2/P1_1, 35 components) ---
+texts=217 wires=95 bodies=35
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin text=19)
+  by kind (wire): {}
+  by kind (body): {}
+--- Case 1 negative: injected wire crossing designator J1 ---
+texts=217 wires=96 bodies=35
+VIOLATIONS: wire-text=1 body-text=0 text-text=0 (inherent pin text=19)
+  by kind (wire): {'DESIGNATOR': 1}
+  by kind (body): {}
+  WIRE DESIGNATOR J1 crosses INJECTED_FAULT [[29.999999999999993, 369.0], [77.39306640625, 369.0]]
+PASS case1: clean=0/0/0, injected wire-text=1
+======================================================================
+TEST: case2_merge_verify.py
+nets 82 segments 398 union_equal True
+union_equal=True nets=82 segments=398 diagonals=0
+truth pins 246 current wired pins 246
+wrong: 0
+extra pins: 0 []
+missing nets: []
+extra nets: []
+pin-count mismatch: []
+NETLIST IDENTICAL
+PASS case2: union preserved, 0 diagonals, 82 nets / 246 pins matched
+======================================================================
+TEST: case3_route.py
+--- Case 3 baseline: pure A* (plan_v12.json) ---
+wires=312 labels=71 flags=64 fail=2
+--- Case 3 fallback: explicit corridor for U4D_INP (plan_case3.json) ---
+wires=313 labels=71 flags=64 fail=0
+PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, diagonals=0, components=88, nets=82, pins=246
+======================================================================
+ALL 3 CASES PASSED

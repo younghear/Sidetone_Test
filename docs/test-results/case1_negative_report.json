@@ -1,0 +1,1548 @@
+{
+ "summary": {
+  "texts": 217,
+  "wires": 96,
+  "bodies": 35,
+  "wire_text_violations": 1,
+  "body_text_violations": 0,
+  "text_text_violations": 0,
+  "inherent_pin_text_in_own_body": 19,
+  "by_kind_wire": {
+   "DESIGNATOR": 1
+  },
+  "by_kind_body": {}
+ },
+ "wire_hits": [
+  {
+   "kind": "DESIGNATOR",
+   "label": "J1",
+   "net": "INJECTED_FAULT",
+   "seg": [
+    [
+     29.999999999999993,
+     369.0
+    ],
+    [
+     77.39306640625,
+     369.0
+    ]
+   ],
+   "text_rect": [
+    49.99999999999999,
+    365,
+    57.39306640624999,
+    373
+   ],
+   "wire_id": "injected-violation",
+   "text_owner": "c3126f60f2491f35"
+  }
+ ],
+ "body_hits": [],
+ "text_hits": [],
+ "inherent": [
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "body_ref": "J1",
+   "text_rect": [
+    126.91498,
+    311,
+    130.80804640625,
+    319
+   ],
+   "body_rect": [
+    80,
+    290,
+    150,
+    360
+   ],
+   "text_owner": "c3126f60f2491f35-e9"
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "body_ref": "J1",
+   "text_rect": [
+    126.91498,
+    321,
+    130.80804640625,
+    329
+   ],
+   "body_rect": [
+    80,
+    290,
+    150,
+    360
+   ],
+   "text_owner": "c3126f60f2491f35-e13"
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "body_ref": "J1",
+   "text_rect": [
+    126.91498,
+    331,
+    130.80804640625,
+    339
+   ],
+   "body_rect": [
+    80,
+    290,
+    150,
+    360
+   ],
+   "text_owner": "c3126f60f2491f35-e17"
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "body_ref": "J1",
+   "text_rect": [
+    126.91498,
+    341,
+    130.80804640625,
+    349
+   ],
+   "body_rect": [
+    80,
+    290,
+    150,
+    360
+   ],
+   "text_owner": "c3126f60f2491f35-e21"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "-",
+   "body_ref": "D_bridge",
+   "text_rect": [
+    342.91498,
+    373.70000000000005,
+    350.91498,
+    376.03105468750005
+   ],
+   "body_rect": [
+    335,
+    370,
+    365,
+    400
+   ],
+   "text_owner": "af74304622f59f49-e3"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "+",
+   "body_ref": "D_bridge",
+   "text_rect": [
+    332.91498,
+    373.70000000000005,
+    340.91498,
+    377.78789062500005
+   ],
+   "body_rect": [
+    335,
+    370,
+    365,
+    400
+   ],
+   "text_owner": "af74304622f59f49-e7"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "AC",
+   "body_ref": "D_bridge",
+   "text_rect": [
+    332.91498,
+    386.57587890624995,
+    340.91498,
+    396.29999999999995
+   ],
+   "body_rect": [
+    335,
+    370,
+    365,
+    400
+   ],
+   "text_owner": "af74304622f59f49-e11"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "AC",
+   "body_ref": "D_bridge",
+   "text_rect": [
+    342.91498,
+    386.57587890624995,
+    350.91498,
+    396.29999999999995
+   ],
+   "body_rect": [
+    335,
+    370,
+    365,
+    400
+   ],
+   "text_owner": "af74304622f59f49-e15"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "ADJ(GND)",
+   "body_ref": "U7",
+   "text_rect": [
+    1603.7,
+    724.08502,
+    1637.14140625,
+    732.08502
+   ],
+   "body_rect": [
+    1600,
+    700,
+    1690,
+    740
+   ],
+   "text_owner": "c4fee8d3cbbf2db7-e5"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VOUT",
+   "body_ref": "U7",
+   "text_rect": [
+    1603.7,
+    714.08502,
+    1623.14482421875,
+    722.08502
+   ],
+   "body_rect": [
+    1600,
+    700,
+    1690,
+    740
+   ],
+   "text_owner": "c4fee8d3cbbf2db7-e9"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VIN",
+   "body_ref": "U7",
+   "text_rect": [
+    1603.7,
+    704.08502,
+    1615.3689453125,
+    712.08502
+   ],
+   "body_rect": [
+    1600,
+    700,
+    1690,
+    740
+   ],
+   "text_owner": "c4fee8d3cbbf2db7-e13"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VOUT",
+   "body_ref": "U7",
+   "text_rect": [
+    1666.85517578125,
+    714.08502,
+    1686.3,
+    722.08502
+   ],
+   "body_rect": [
+    1600,
+    700,
+    1690,
+    740
+   ],
+   "text_owner": "c4fee8d3cbbf2db7-e17"
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "body_ref": "SW_HOOK",
+   "text_rect": [
+    476.10693359375,
+    49.08502,
+    480,
+    57.08502
+   ],
+   "body_rect": [
+    479,
+    42,
+    520,
+    51
+   ],
+   "text_owner": "37dba202803b75f2-e3"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "1",
+   "body_ref": "J_MIC",
+   "text_rect": [
+    733.7,
+    726,
+    738.4328491210938,
+    735.72222
+   ],
+   "body_rect": [
+    730,
+    700,
+    750,
+    740
+   ],
+   "text_owner": "1a45433b16ee3009-e2"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "2",
+   "body_ref": "J_MIC",
+   "text_rect": [
+    733.7,
+    716,
+    738.4328491210938,
+    725.72222
+   ],
+   "body_rect": [
+    730,
+    700,
+    750,
+    740
+   ],
+   "text_owner": "1a45433b16ee3009-e6"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "3",
+   "body_ref": "J_MIC",
+   "text_rect": [
+    733.7,
+    706,
+    738.4328491210938,
+    715.72222
+   ],
+   "body_rect": [
+    730,
+    700,
+    750,
+    740
+   ],
+   "text_owner": "1a45433b16ee3009-e10"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "1",
+   "body_ref": "J_SPK",
+   "text_rect": [
+    753.7,
+    926,
+    758.4328491210938,
+    935.72222
+   ],
+   "body_rect": [
+    750,
+    900,
+    770,
+    940
+   ],
+   "text_owner": "2d0c7a55d5e3df0f-e2"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "2",
+   "body_ref": "J_SPK",
+   "text_rect": [
+    753.7,
+    916,
+    758.4328491210938,
+    925.72222
+   ],
+   "body_rect": [
+    750,
+    900,
+    770,
+    940
+   ],
+   "text_owner": "2d0c7a55d5e3df0f-e6"
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "3",
+   "body_ref": "J_SPK",
+   "text_rect": [
+    753.7,
+    906,
+    758.4328491210938,
+    915.72222
+   ],
+   "body_rect": [
+    750,
+    900,
+    770,
+    940
+   ],
+   "text_owner": "2d0c7a55d5e3df0f-e10"
+  }
+ ],
+ "fixed_text_boxes": [
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    126.91,
+    311,
+    130.81,
+    319
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    126.91,
+    321,
+    130.81,
+    329
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    126.91,
+    331,
+    130.81,
+    339
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "rect": [
+    126.91,
+    341,
+    130.81,
+    349
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J1",
+   "rect": [
+    50.0,
+    365,
+    57.39,
+    373
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    75.0,
+    275,
+    145.18,
+    283
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_iso",
+   "rect": [
+    925,
+    535,
+    942.9,
+    543
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    930,
+    500,
+    966.19,
+    508
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C1",
+   "rect": [
+    125,
+    945,
+    133.95,
+    953
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    130,
+    910,
+    145.96,
+    918
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_bal",
+   "rect": [
+    445,
+    770,
+    463.29,
+    778
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    445,
+    760,
+    464.85,
+    768
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_f1",
+   "rect": [
+    725,
+    870,
+    739.79,
+    878
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    725,
+    860,
+    744.85,
+    868
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_b",
+   "rect": [
+    225,
+    700,
+    237.84,
+    708
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    225,
+    690,
+    240.96,
+    698
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_tx1",
+   "rect": [
+    925,
+    660,
+    943.29,
+    668
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    925,
+    650,
+    940.96,
+    658
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_tx2",
+   "rect": [
+    1075,
+    660,
+    1093.29,
+    668
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1075,
+    650,
+    1090.96,
+    658
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_in",
+   "rect": [
+    1555,
+    740,
+    1569.4,
+    748
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1555,
+    730,
+    1570.96,
+    738
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_avdd",
+   "rect": [
+    1915,
+    720,
+    1939.13,
+    728
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1915,
+    710,
+    1930.96,
+    718
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_5v",
+   "rect": [
+    1475,
+    740,
+    1491.34,
+    748
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1475,
+    730,
+    1490.96,
+    738
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_lim",
+   "rect": [
+    630,
+    55,
+    647.89,
+    63
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    630,
+    35,
+    659.18,
+    43
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R1",
+   "rect": [
+    285,
+    940,
+    293.95,
+    948
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    290,
+    915,
+    318.8,
+    923
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_bal1",
+   "rect": [
+    370,
+    840,
+    392.18,
+    848
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    370,
+    830,
+    398.8,
+    838
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_bal2",
+   "rect": [
+    370,
+    770,
+    392.18,
+    778
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    370,
+    760,
+    398.8,
+    768
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R6",
+   "rect": [
+    670,
+    870,
+    678.95,
+    878
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    670,
+    860,
+    693.35,
+    868
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b1",
+   "rect": [
+    150,
+    770,
+    166.73,
+    778
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    150,
+    760,
+    173.35,
+    768
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b2",
+   "rect": [
+    150,
+    700,
+    166.73,
+    708
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    150,
+    690,
+    173.35,
+    698
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R4",
+   "rect": [
+    470,
+    860,
+    478.95,
+    868
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    470,
+    850,
+    493.35,
+    858
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_tx1",
+   "rect": [
+    825,
+    730,
+    843.29,
+    738
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    830,
+    705,
+    837.39,
+    713
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_tx2",
+   "rect": [
+    975,
+    730,
+    993.29,
+    738
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    980,
+    705,
+    987.39,
+    713
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R2",
+   "rect": [
+    260,
+    1000,
+    268.95,
+    1008
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    290,
+    975,
+    318.8,
+    983
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R3",
+   "rect": [
+    440,
+    940,
+    448.95,
+    948
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    450,
+    915,
+    473.35,
+    923
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R5",
+   "rect": [
+    445,
+    980,
+    453.95,
+    988
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    465,
+    955,
+    488.35,
+    963
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D3",
+   "rect": [
+    245,
+    1075,
+    253.95,
+    1083
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    275,
+    1030,
+    315.85,
+    1038
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D4",
+   "rect": [
+    200,
+    1025,
+    208.95,
+    1033
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    300,
+    1010,
+    340.85,
+    1018
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "-",
+   "rect": [
+    342.91,
+    373.7,
+    350.91,
+    376.03
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "rect": [
+    337.91,
+    365.61,
+    345.91,
+    369.5
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "+",
+   "rect": [
+    332.91,
+    373.7,
+    340.91,
+    377.79
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    327.91,
+    365.61,
+    335.91,
+    369.5
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "AC",
+   "rect": [
+    332.91,
+    386.58,
+    340.91,
+    396.3
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    327.91,
+    400.5,
+    335.91,
+    404.39
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "AC",
+   "rect": [
+    342.91,
+    386.58,
+    350.91,
+    396.3
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    337.91,
+    400.5,
+    345.91,
+    404.39
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D_bridge",
+   "rect": [
+    370,
+    400,
+    398.41,
+    408
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    370,
+    375,
+    389.06,
+    383
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    1051.11,
+    519.09,
+    1055,
+    527.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    1051.11,
+    549.09,
+    1055,
+    557.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    1051.11,
+    489.09,
+    1055,
+    497.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "rect": [
+    1105,
+    489.09,
+    1108.89,
+    497.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "5",
+   "rect": [
+    1105,
+    519.09,
+    1108.89,
+    527.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "6",
+   "rect": [
+    1105,
+    549.09,
+    1108.89,
+    557.09
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "T1",
+   "rect": [
+    1055,
+    565,
+    1063.17,
+    573
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1055,
+    465,
+    1094.3,
+    473
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "11",
+   "rect": [
+    551,
+    946.92,
+    559,
+    954.18
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "rect": [
+    551,
+    893.02,
+    559,
+    896.92
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    530.11,
+    929.09,
+    534,
+    937.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    530.11,
+    909.09,
+    534,
+    917.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    586,
+    919.09,
+    589.89,
+    927.09
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U4A",
+   "rect": [
+    525,
+    965,
+    544.46,
+    973
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    525,
+    855,
+    591.27,
+    863
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "FB1",
+   "rect": [
+    1280,
+    670,
+    1292.84,
+    678
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1270,
+    630,
+    1327.59,
+    638
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "ADJ(GND)",
+   "rect": [
+    1603.7,
+    724.09,
+    1637.14,
+    732.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    1595.61,
+    729.09,
+    1599.5,
+    737.09
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VOUT",
+   "rect": [
+    1603.7,
+    714.09,
+    1623.14,
+    722.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    1595.61,
+    719.09,
+    1599.5,
+    727.09
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VIN",
+   "rect": [
+    1603.7,
+    704.09,
+    1615.37,
+    712.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    1595.61,
+    709.09,
+    1599.5,
+    717.09
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "VOUT",
+   "rect": [
+    1666.86,
+    714.09,
+    1686.3,
+    722.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "4",
+   "rect": [
+    1690.5,
+    719.09,
+    1694.39,
+    727.09
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U7",
+   "rect": [
+    1595,
+    745,
+    1603.95,
+    753
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1595,
+    685,
+    1636.76,
+    693
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "RV_hook",
+   "rect": [
+    815,
+    80,
+    843.67,
+    88
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    476.11,
+    49.09,
+    480,
+    57.09
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    520,
+    49.09,
+    523.89,
+    57.09
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "SW_HOOK",
+   "rect": [
+    490,
+    85,
+    525.78,
+    93
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    480,
+    30,
+    512.68,
+    38
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "1",
+   "rect": [
+    733.7,
+    726,
+    738.43,
+    735.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    724.77,
+    731,
+    729.5,
+    740.72
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "2",
+   "rect": [
+    733.7,
+    716,
+    738.43,
+    725.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    724.77,
+    721,
+    729.5,
+    730.72
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "3",
+   "rect": [
+    733.7,
+    706,
+    738.43,
+    715.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    724.77,
+    711,
+    729.5,
+    720.72
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J_MIC",
+   "rect": [
+    730,
+    750,
+    747.07,
+    756.75
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "1",
+   "rect": [
+    753.7,
+    926,
+    758.43,
+    935.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "1",
+   "rect": [
+    744.77,
+    931,
+    749.5,
+    940.72
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "2",
+   "rect": [
+    753.7,
+    916,
+    758.43,
+    925.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "2",
+   "rect": [
+    744.77,
+    921,
+    749.5,
+    930.72
+   ]
+  },
+  {
+   "kind": "PIN_NAME",
+   "label": "3",
+   "rect": [
+    753.7,
+    906,
+    758.43,
+    915.72
+   ]
+  },
+  {
+   "kind": "PIN_NUMBER",
+   "label": "3",
+   "rect": [
+    744.77,
+    911,
+    749.5,
+    920.72
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J_SPK",
+   "rect": [
+    750,
+    950,
+    768.07,
+    956.75
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "4. 手动摘机回路（整流桥 / 开关 / 470R+2.2kR 可调）",
+   "rect": [
+    100,
+    20,
+    265.5,
+    28
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A）",
+   "rect": [
+    140,
+    620,
+    331.93,
+    628
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入）",
+   "rect": [
+    800,
+    820,
+    989.42,
+    828
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "3. 电源（+5V_IN / 3V3_AVDD / AGND-DGND 单点）",
+   "rect": [
+    1300,
+    620,
+    1465.38,
+    628
+   ]
+  }
+ ]
+}

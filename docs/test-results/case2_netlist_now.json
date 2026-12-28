@@ -1,0 +1,424 @@
+{
+ "J1": {
+  "1": "TIP_RAW",
+  "2": "RING_RAW"
+ },
+ "F_TIP": {
+  "1": "TIP_RAW",
+  "2": "TIP"
+ },
+ "F_RING": {
+  "1": "RING_RAW",
+  "2": "RING"
+ },
+ "G1": {
+  "1": "TIP",
+  "2": "RING"
+ },
+ "G2": {
+  "1": "TIP",
+  "2": "RING"
+ },
+ "C_ring": {
+  "1": "TIP",
+  "2": "RING_DET"
+ },
+ "D_bridge": {
+  "1": "TIP",
+  "2": "RING",
+  "3": "BRIDGE_DC",
+  "4": "LINE_GND"
+ },
+ "R_c1": {
+  "1": "TIP",
+  "2": "FSK_HV1"
+ },
+ "U1": {
+  "2": "RING",
+  "1": "LED_A",
+  "3": "DGND",
+  "4": "RING_PULL"
+ },
+ "R_clamp": {
+  "2": "RING",
+  "1": "LED_A"
+ },
+ "D_clamp": {
+  "2": "RING",
+  "1": "LED_A"
+ },
+ "R_c2": {
+  "1": "RING",
+  "2": "FSK_HV2"
+ },
+ "R_ring": {
+  "1": "RING_DET",
+  "2": "Z_NODE"
+ },
+ "Z1": {
+  "1": "Z_NODE",
+  "3": "Z_MID"
+ },
+ "Z2": {
+  "3": "Z_MID",
+  "1": "LED_A"
+ },
+ "C_f": {
+  "2": "DGND",
+  "1": "RING_FILT"
+ },
+ "U2": {
+  "3": "DGND",
+  "5": "3V3_DVDD",
+  "2": "RING_FILT",
+  "4": "EXTI_RING"
+ },
+ "U3": {
+  "2": "DGND",
+  "4": "BRIDGE_DC",
+  "1": "HOOK_ANODE",
+  "3": "GYR_IN"
+ },
+ "J1_CORE": {
+  "19": "DGND",
+  "18": "3V3_DVDD",
+  "14": "EXTI_RING",
+  "15": "GPIO_HOOK",
+  "6": "V_RX",
+  "12": "FSK_IC",
+  "1": "VB",
+  "2": "PC13",
+  "3": "PC14",
+  "4": "PC15",
+  "5": "NRST",
+  "7": "MIC_IN",
+  "8": "PWM_SPK",
+  "9": "GPIO_MUTE",
+  "10": "PA4",
+  "11": "PA5",
+  "13": "PA7",
+  "16": "BOOT1",
+  "17": "GPIO_HOOK_SW",
+  "20": "+5V_IN"
+ },
+ "J2_CORE": {
+  "19": "DGND",
+  "20": "3V3_DVDD",
+  "5": "PWM_TX",
+  "18": "+5V_IN",
+  "1": "KEY_R1",
+  "2": "KEY_R2",
+  "3": "KEY_R3",
+  "4": "KEY_R4",
+  "6": "PA9",
+  "7": "PA10",
+  "8": "PA11",
+  "9": "PA12",
+  "10": "KEY_C1",
+  "11": "KEY_C2",
+  "12": "KEY_C3",
+  "13": "KEY_C4",
+  "14": "I2C1_SCL",
+  "15": "I2C1_SDA",
+  "16": "PB8",
+  "17": "PB9"
+ },
+ "SW1": {
+  "2": "DGND",
+  "1": "GPIO_HOOK_SW"
+ },
+ "FB1": {
+  "2": "DGND",
+  "1": "AGND"
+ },
+ "C_in": {
+  "2": "DGND",
+  "1": "+5V_IN"
+ },
+ "C_out": {
+  "2": "DGND",
+  "1": "3V3_DVDD"
+ },
+ "C_5v": {
+  "2": "DGND",
+  "1": "+5V_IN"
+ },
+ "C_hook": {
+  "2": "DGND",
+  "1": "GPIO_HOOK_SW"
+ },
+ "OLED1": {
+  "1": "DGND",
+  "2": "3V3_DVDD",
+  "3": "I2C1_SCL",
+  "4": "I2C1_SDA"
+ },
+ "R_f": {
+  "2": "RING_PULL",
+  "1": "3V3_DVDD"
+ },
+ "R_f2": {
+  "1": "RING_PULL",
+  "2": "RING_FILT"
+ },
+ "R_pull": {
+  "1": "3V3_DVDD",
+  "2": "GPIO_HOOK_SW"
+ },
+ "C_iso": {
+  "1": "BRIDGE_DC",
+  "2": "T1_PRIM"
+ },
+ "Q2": {
+  "2": "LINE_GND",
+  "3": "Q1_BASE",
+  "1": "R_SENSE_N"
+ },
+ "C_gyr": {
+  "2": "LINE_GND",
+  "1": "Q1_BASE"
+ },
+ "R_sense": {
+  "2": "LINE_GND",
+  "1": "R_SENSE_N"
+ },
+ "T1": {
+  "2": "LINE_GND",
+  "1": "T1_PRIM",
+  "3": "AGND",
+  "4": "NODE_A"
+ },
+ "R_hook": {
+  "2": "HOOK_ANODE",
+  "1": "GPIO_HOOK"
+ },
+ "Q1": {
+  "3": "GYR_IN",
+  "1": "Q1_BASE",
+  "2": "R_SENSE_N"
+ },
+ "R_b": {
+  "1": "GYR_IN",
+  "2": "Q1_BASE"
+ },
+ "D4": {
+  "1": "AGND",
+  "2": "CLAMP_MID"
+ },
+ "R_bal2": {
+  "2": "AGND",
+  "1": "BAL_MID"
+ },
+ "C_bal": {
+  "2": "AGND",
+  "1": "BAL_MID"
+ },
+ "U4A": {
+  "11": "AGND",
+  "1": "V_RX",
+  "2": "U4A_INN",
+  "3": "U4A_INP",
+  "4": "3V3_AVDD"
+ },
+ "R_b2": {
+  "2": "AGND",
+  "1": "V_REF"
+ },
+ "C_b": {
+  "2": "AGND",
+  "1": "V_REF"
+ },
+ "C_tx1": {
+  "2": "AGND",
+  "1": "PWM_FILT1"
+ },
+ "C_tx2": {
+  "2": "AGND",
+  "1": "TX_ANA"
+ },
+ "U7": {
+  "1": "AGND",
+  "2": "3V3_AVDD",
+  "4": "3V3_AVDD",
+  "3": "+5V_IN"
+ },
+ "C_avdd": {
+  "2": "AGND",
+  "1": "3V3_AVDD"
+ },
+ "MK1": {
+  "2": "AGND",
+  "1": "MIC_BIAS"
+ },
+ "C_sok1": {
+  "2": "AGND",
+  "1": "SPK_FILT"
+ },
+ "U6": {
+  "7": "AGND",
+  "1": "GPIO_MUTE",
+  "6": "+5V_IN",
+  "4": "U6_MULAN",
+  "2": "BYPASS",
+  "3": "BYPASS",
+  "5": "SPK_P",
+  "8": "SPK_N"
+ },
+ "C_byp": {
+  "2": "AGND",
+  "1": "BYPASS"
+ },
+ "C_vdd": {
+  "2": "AGND",
+  "1": "+5V_IN"
+ },
+ "R1": {
+  "2": "NODE_A",
+  "1": "TX_AC"
+ },
+ "D3": {
+  "1": "NODE_A",
+  "2": "CLAMP_MID"
+ },
+ "R3": {
+  "1": "NODE_A",
+  "2": "U4A_INP"
+ },
+ "C1": {
+  "1": "TX_ANA",
+  "2": "TX_AC"
+ },
+ "R_tx2": {
+  "2": "TX_ANA",
+  "1": "PWM_FILT1"
+ },
+ "R2": {
+  "1": "TX_AC",
+  "2": "NODE_B"
+ },
+ "R_bal1": {
+  "1": "NODE_B",
+  "2": "BAL_MID"
+ },
+ "R5": {
+  "1": "NODE_B",
+  "2": "U4A_INN"
+ },
+ "R6": {
+  "2": "V_RX",
+  "1": "U4A_INN"
+ },
+ "C_f1": {
+  "2": "V_RX",
+  "1": "U4A_INN"
+ },
+ "R4": {
+  "2": "U4A_INP",
+  "1": "V_REF"
+ },
+ "R_b1": {
+  "1": "3V3_AVDD",
+  "2": "V_REF"
+ },
+ "R_mic": {
+  "1": "3V3_AVDD",
+  "2": "MIC_BIAS"
+ },
+ "R_b3": {
+  "1": "V_REF",
+  "2": "U4B_INP"
+ },
+ "C_fb": {
+  "2": "V_REF",
+  "1": "FB_NODE"
+ },
+ "R_fsk_g1": {
+  "1": "V_REF",
+  "2": "U4B_INN"
+ },
+ "R_cmp_ref": {
+  "1": "V_REF",
+  "2": "U4C_INP"
+ },
+ "R_mic_b": {
+  "1": "V_REF",
+  "2": "U4D_INP"
+ },
+ "C_y1": {
+  "1": "FSK_HV1",
+  "2": "U4B_INP"
+ },
+ "C_y2": {
+  "1": "FSK_HV2",
+  "2": "U4B_INN"
+ },
+ "U4B": {
+  "5": "U4B_INP",
+  "6": "U4B_INN",
+  "7": "FSK_BP"
+ },
+ "R_fsk_g2": {
+  "1": "U4B_INN",
+  "2": "FSK_BP"
+ },
+ "U4C": {
+  "9": "FSK_BP",
+  "8": "FSK_IC",
+  "10": "U4C_INP"
+ },
+ "R_cmp_hyst": {
+  "2": "FSK_IC",
+  "1": "U4C_INP"
+ },
+ "R_tx1": {
+  "1": "PWM_TX",
+  "2": "PWM_FILT1"
+ },
+ "U4D": {
+  "14": "MIC_IN",
+  "12": "U4D_INP",
+  "13": "U4D_INN"
+ },
+ "R6d": {
+  "1": "MIC_IN",
+  "2": "U4D_INN"
+ },
+ "R_sok1": {
+  "1": "PWM_SPK",
+  "2": "SPK_FILT"
+ },
+ "J3_KEY": {
+  "1": "KEY_R1",
+  "2": "KEY_R2",
+  "3": "KEY_R3",
+  "4": "KEY_R4",
+  "5": "KEY_C1",
+  "6": "KEY_C2",
+  "7": "KEY_C3",
+  "8": "KEY_C4"
+ },
+ "C_mic": {
+  "1": "MIC_BIAS",
+  "2": "U4D_INP"
+ },
+ "R_fb": {
+  "1": "U4D_INN",
+  "2": "FB_NODE"
+ },
+ "C_couple": {
+  "1": "SPK_FILT",
+  "2": "U6_IN"
+ },
+ "R_in": {
+  "1": "U6_IN",
+  "2": "U6_MULAN"
+ },
+ "R_spk_fb": {
+  "1": "U6_MULAN",
+  "2": "SPK_P"
+ },
+ "SP1": {
+  "1": "SPK_P",
+  "2": "SPK_N"
+ }
+}
