@@ -1,0 +1,412 @@
+{
+ "TIP_RAW": [
+  "J1-1",
+  "F_TIP-1"
+ ],
+ "RING_RAW": [
+  "J1-2",
+  "F_RING-1"
+ ],
+ "TIP": [
+  "F_TIP-2",
+  "G1-1",
+  "G2-1",
+  "C_ring-1",
+  "D_bridge-1",
+  "R_c1-1"
+ ],
+ "RING": [
+  "F_RING-2",
+  "G1-2",
+  "G2-2",
+  "U1-2",
+  "R_clamp-2",
+  "D_clamp-2",
+  "D_bridge-2",
+  "R_c2-1"
+ ],
+ "RING_DET": [
+  "C_ring-2",
+  "R_ring-1"
+ ],
+ "Z_NODE": [
+  "R_ring-2",
+  "Z1-1"
+ ],
+ "Z_MID": [
+  "Z1-3",
+  "Z2-3"
+ ],
+ "LED_A": [
+  "Z2-1",
+  "U1-1",
+  "R_clamp-1",
+  "D_clamp-1"
+ ],
+ "DGND": [
+  "U1-3",
+  "C_f-2",
+  "U2-3",
+  "U3-2",
+  "J1_CORE-19",
+  "J2_CORE-19",
+  "SW1-2",
+  "FB1-2",
+  "C_in-2",
+  "C_out-2",
+  "C_5v-2",
+  "C_hook-2",
+  "OLED1-1"
+ ],
+ "RING_PULL": [
+  "U1-4",
+  "R_f-2",
+  "R_f2-1"
+ ],
+ "3V3_DVDD": [
+  "R_f-1",
+  "U2-5",
+  "J1_CORE-18",
+  "J2_CORE-20",
+  "R_pull-1",
+  "C_out-1",
+  "OLED1-2"
+ ],
+ "RING_FILT": [
+  "R_f2-2",
+  "C_f-1",
+  "U2-2"
+ ],
+ "EXTI_RING": [
+  "U2-4",
+  "J1_CORE-14"
+ ],
+ "BRIDGE_DC": [
+  "D_bridge-3",
+  "U3-4",
+  "C_iso-1"
+ ],
+ "LINE_GND": [
+  "D_bridge-4",
+  "Q2-2",
+  "C_gyr-2",
+  "R_sense-2",
+  "T1-2"
+ ],
+ "HOOK_ANODE": [
+  "U3-1",
+  "R_hook-2"
+ ],
+ "GYR_IN": [
+  "U3-3",
+  "Q1-3",
+  "R_b-1"
+ ],
+ "GPIO_HOOK": [
+  "R_hook-1",
+  "J1_CORE-15"
+ ],
+ "Q1_BASE": [
+  "Q1-1",
+  "Q2-3",
+  "R_b-2",
+  "C_gyr-1"
+ ],
+ "R_SENSE_N": [
+  "Q1-2",
+  "Q2-1",
+  "R_sense-1"
+ ],
+ "T1_PRIM": [
+  "C_iso-2",
+  "T1-1"
+ ],
+ "AGND": [
+  "T1-3",
+  "D4-1",
+  "R_bal2-2",
+  "C_bal-2",
+  "U4A-11",
+  "R_b2-2",
+  "C_b-2",
+  "C_tx1-2",
+  "C_tx2-2",
+  "FB1-1",
+  "U7-1",
+  "C_avdd-2",
+  "MK1-2",
+  "C_sok1-2",
+  "U6-7",
+  "C_byp-2",
+  "C_vdd-2"
+ ],
+ "NODE_A": [
+  "T1-4",
+  "R1-2",
+  "D3-1",
+  "R3-1"
+ ],
+ "TX_ANA": [
+  "C1-1",
+  "R_tx2-2",
+  "C_tx2-1"
+ ],
+ "TX_AC": [
+  "C1-2",
+  "R1-1",
+  "R2-1"
+ ],
+ "CLAMP_MID": [
+  "D3-2",
+  "D4-2"
+ ],
+ "NODE_B": [
+  "R_bal1-1",
+  "R2-2",
+  "R5-1"
+ ],
+ "BAL_MID": [
+  "R_bal1-2",
+  "R_bal2-1",
+  "C_bal-1"
+ ],
+ "V_RX": [
+  "U4A-1",
+  "R6-2",
+  "C_f1-2",
+  "J1_CORE-6"
+ ],
+ "U4A_INN": [
+  "U4A-2",
+  "R6-1",
+  "C_f1-1",
+  "R5-2"
+ ],
+ "U4A_INP": [
+  "U4A-3",
+  "R4-2",
+  "R3-2"
+ ],
+ "3V3_AVDD": [
+  "U4A-4",
+  "R_b1-1",
+  "U7-2",
+  "U7-4",
+  "C_avdd-1",
+  "R_mic-1"
+ ],
+ "V_REF": [
+  "R_b1-2",
+  "R_b2-1",
+  "C_b-1",
+  "R4-1",
+  "R_b3-1",
+  "C_fb-2",
+  "R_fsk_g1-1",
+  "R_cmp_ref-1",
+  "R_mic_b-1"
+ ],
+ "FSK_HV1": [
+  "R_c1-2",
+  "C_y1-1"
+ ],
+ "FSK_HV2": [
+  "R_c2-2",
+  "C_y2-1"
+ ],
+ "U4B_INP": [
+  "C_y1-2",
+  "U4B-5",
+  "R_b3-2"
+ ],
+ "U4B_INN": [
+  "C_y2-2",
+  "U4B-6",
+  "R_fsk_g1-2",
+  "R_fsk_g2-1"
+ ],
+ "FSK_BP": [
+  "U4B-7",
+  "U4C-9",
+  "R_fsk_g2-2"
+ ],
+ "FSK_IC": [
+  "U4C-8",
+  "J1_CORE-12",
+  "R_cmp_hyst-2"
+ ],
+ "U4C_INP": [
+  "U4C-10",
+  "R_cmp_ref-2",
+  "R_cmp_hyst-1"
+ ],
+ "PWM_TX": [
+  "R_tx1-1",
+  "J2_CORE-5"
+ ],
+ "PWM_FILT1": [
+  "R_tx1-2",
+  "R_tx2-1",
+  "C_tx1-1"
+ ],
+ "VB": [
+  "J1_CORE-1"
+ ],
+ "PC13": [
+  "J1_CORE-2"
+ ],
+ "PC14": [
+  "J1_CORE-3"
+ ],
+ "PC15": [
+  "J1_CORE-4"
+ ],
+ "NRST": [
+  "J1_CORE-5"
+ ],
+ "MIC_IN": [
+  "J1_CORE-7",
+  "U4D-14",
+  "R6d-1"
+ ],
+ "PWM_SPK": [
+  "J1_CORE-8",
+  "R_sok1-1"
+ ],
+ "GPIO_MUTE": [
+  "J1_CORE-9",
+  "U6-1"
+ ],
+ "PA4": [
+  "J1_CORE-10"
+ ],
+ "PA5": [
+  "J1_CORE-11"
+ ],
+ "PA7": [
+  "J1_CORE-13"
+ ],
+ "BOOT1": [
+  "J1_CORE-16"
+ ],
+ "GPIO_HOOK_SW": [
+  "J1_CORE-17",
+  "SW1-1",
+  "R_pull-2",
+  "C_hook-1"
+ ],
+ "+5V_IN": [
+  "J1_CORE-20",
+  "J2_CORE-18",
+  "U7-3",
+  "C_in-1",
+  "C_5v-1",
+  "U6-6",
+  "C_vdd-1"
+ ],
+ "KEY_R1": [
+  "J2_CORE-1",
+  "J3_KEY-1"
+ ],
+ "KEY_R2": [
+  "J2_CORE-2",
+  "J3_KEY-2"
+ ],
+ "KEY_R3": [
+  "J2_CORE-3",
+  "J3_KEY-3"
+ ],
+ "KEY_R4": [
+  "J2_CORE-4",
+  "J3_KEY-4"
+ ],
+ "PA9": [
+  "J2_CORE-6"
+ ],
+ "PA10": [
+  "J2_CORE-7"
+ ],
+ "PA11": [
+  "J2_CORE-8"
+ ],
+ "PA12": [
+  "J2_CORE-9"
+ ],
+ "KEY_C1": [
+  "J2_CORE-10",
+  "J3_KEY-5"
+ ],
+ "KEY_C2": [
+  "J2_CORE-11",
+  "J3_KEY-6"
+ ],
+ "KEY_C3": [
+  "J2_CORE-12",
+  "J3_KEY-7"
+ ],
+ "KEY_C4": [
+  "J2_CORE-13",
+  "J3_KEY-8"
+ ],
+ "I2C1_SCL": [
+  "J2_CORE-14",
+  "OLED1-3"
+ ],
+ "I2C1_SDA": [
+  "J2_CORE-15",
+  "OLED1-4"
+ ],
+ "PB8": [
+  "J2_CORE-16"
+ ],
+ "PB9": [
+  "J2_CORE-17"
+ ],
+ "MIC_BIAS": [
+  "MK1-1",
+  "R_mic-2",
+  "C_mic-1"
+ ],
+ "U4D_INP": [
+  "C_mic-2",
+  "U4D-12",
+  "R_mic_b-2"
+ ],
+ "U4D_INN": [
+  "U4D-13",
+  "R6d-2",
+  "R_fb-1"
+ ],
+ "FB_NODE": [
+  "R_fb-2",
+  "C_fb-1"
+ ],
+ "SPK_FILT": [
+  "R_sok1-2",
+  "C_sok1-1",
+  "C_couple-1"
+ ],
+ "U6_IN": [
+  "C_couple-2",
+  "R_in-1"
+ ],
+ "U6_MULAN": [
+  "R_in-2",
+  "U6-4",
+  "R_spk_fb-1"
+ ],
+ "BYPASS": [
+  "U6-2",
+  "U6-3",
+  "C_byp-1"
+ ],
+ "SPK_P": [
+  "U6-5",
+  "SP1-1",
+  "R_spk_fb-2"
+ ],
+ "SPK_N": [
+  "U6-8",
+  "SP1-2"
+ ]
+}

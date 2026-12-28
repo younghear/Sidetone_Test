@@ -1,0 +1,2017 @@
+{
+ "grid": 5,
+ "bounds": [
+  5,
+  2250,
+  5,
+  1600
+ ],
+ "body_margin": 4,
+ "stub_dists": [
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40
+ ],
+ "bend_penalty": 0.9,
+ "pwr": {
+  "AGND": "Ground",
+  "LINE_GND": "Ground",
+  "DGND": "Ground",
+  "3V3_DVDD": "Power",
+  "3V3_AVDD": "Power",
+  "V_REF": "Power",
+  "+5V_IN": "Power"
+ },
+ "label": [
+  "BRIDGE_DC",
+  "FSK_BP",
+  "FSK_IC",
+  "GPIO_HOOK",
+  "GPIO_HOOK_SW",
+  "GPIO_MUTE",
+  "I2C1_SCL",
+  "I2C1_SDA",
+  "MIC_IN",
+  "NODE_A",
+  "PWM_SPK",
+  "PWM_TX",
+  "RING",
+  "R_SENSE_N",
+  "TIP",
+  "TX_ANA",
+  "V_RX"
+ ],
+ "single": [
+  "BOOT1",
+  "NRST",
+  "PA10",
+  "PA11",
+  "PA12",
+  "PA4",
+  "PA5",
+  "PA7",
+  "PA9",
+  "PB8",
+  "PB9",
+  "PC13",
+  "PC14",
+  "PC15",
+  "VB"
+ ],
+ "explicit": [
+  {
+   "net": "KEY_R1",
+   "pts": [
+    [
+     1690,
+     1465
+    ],
+    [
+     1730,
+     1465
+    ]
+   ]
+  },
+  {
+   "net": "KEY_R2",
+   "pts": [
+    [
+     1690,
+     1455
+    ],
+    [
+     1730,
+     1455
+    ]
+   ]
+  },
+  {
+   "net": "KEY_R3",
+   "pts": [
+    [
+     1690,
+     1445
+    ],
+    [
+     1730,
+     1445
+    ]
+   ]
+  },
+  {
+   "net": "KEY_R4",
+   "pts": [
+    [
+     1690,
+     1435
+    ],
+    [
+     1730,
+     1435
+    ]
+   ]
+  },
+  {
+   "net": "KEY_C1",
+   "pts": [
+    [
+     1690,
+     1375
+    ],
+    [
+     1700,
+     1375
+    ],
+    [
+     1700,
+     1425
+    ],
+    [
+     1730,
+     1425
+    ]
+   ]
+  },
+  {
+   "net": "KEY_C2",
+   "pts": [
+    [
+     1690,
+     1365
+    ],
+    [
+     1710,
+     1365
+    ],
+    [
+     1710,
+     1415
+    ],
+    [
+     1730,
+     1415
+    ]
+   ]
+  },
+  {
+   "net": "KEY_C3",
+   "pts": [
+    [
+     1690,
+     1355
+    ],
+    [
+     1720,
+     1355
+    ],
+    [
+     1720,
+     1405
+    ],
+    [
+     1730,
+     1405
+    ]
+   ]
+  },
+  {
+   "net": "KEY_C4",
+   "pts": [
+    [
+     1690,
+     1345
+    ],
+    [
+     1730,
+     1345
+    ],
+    [
+     1730,
+     1395
+    ]
+   ]
+  },
+  {
+   "net": "TIP_RAW",
+   "pts": [
+    [
+     120,
+     1170
+    ],
+    [
+     185,
+     1170
+    ]
+   ]
+  },
+  {
+   "net": "RING_RAW",
+   "pts": [
+    [
+     120,
+     1180
+    ],
+    [
+     140,
+     1180
+    ],
+    [
+     140,
+     1215
+    ],
+    [
+     190,
+     1215
+    ]
+   ]
+  },
+  {
+   "net": "U4D_INP",
+   "pts": [
+    [
+     1675,
+     440
+    ],
+    [
+     1695,
+     440
+    ],
+    [
+     1695,
+     445
+    ],
+    [
+     1735,
+     445
+    ],
+    [
+     1735,
+     440
+    ],
+    [
+     1755,
+     440
+    ]
+   ]
+  }
+ ],
+ "text_boxes": [
+  {
+   "kind": "DESIGNATOR",
+   "label": "J1",
+   "rect": [
+    20,
+    1225,
+    27.39,
+    1233
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    45,
+    1135,
+    115.18,
+    1143
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "F_TIP",
+   "rect": [
+    195,
+    1180,
+    214.06,
+    1188
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    200,
+    1155,
+    258.38,
+    1163
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "F_RING",
+   "rect": [
+    200,
+    1225,
+    225.67,
+    1233
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    200,
+    1200,
+    258.38,
+    1208
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "G1",
+   "rect": [
+    385,
+    1170,
+    394.34,
+    1178
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    370,
+    1185,
+    405.8,
+    1193
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "G2",
+   "rect": [
+    455,
+    1170,
+    464.34,
+    1178
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    455,
+    1160,
+    484.97,
+    1168
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_ring",
+   "rect": [
+    515,
+    1135,
+    535.62,
+    1143
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    520,
+    1100,
+    560.09,
+    1108
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_f",
+   "rect": [
+    1095,
+    1100,
+    1105.89,
+    1108
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1095,
+    1090,
+    1114.85,
+    1098
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_gyr",
+   "rect": [
+    815,
+    945,
+    833.67,
+    953
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    865,
+    955,
+    895.35,
+    963
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_iso",
+   "rect": [
+    965,
+    995,
+    982.9,
+    1003
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    970,
+    960,
+    1006.19,
+    968
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C1",
+   "rect": [
+    85,
+    425,
+    93.95,
+    433
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    90,
+    390,
+    105.96,
+    398
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_bal",
+   "rect": [
+    405,
+    250,
+    423.29,
+    258
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    405,
+    240,
+    424.85,
+    248
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_f1",
+   "rect": [
+    685,
+    350,
+    699.79,
+    358
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    685,
+    340,
+    704.85,
+    348
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_b",
+   "rect": [
+    185,
+    180,
+    197.84,
+    188
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    185,
+    170,
+    200.96,
+    178
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_y1",
+   "rect": [
+    935,
+    450,
+    951.34,
+    458
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    935,
+    440,
+    981.7,
+    448
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_y2",
+   "rect": [
+    935,
+    350,
+    951.34,
+    358
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    935,
+    340,
+    981.7,
+    348
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_tx1",
+   "rect": [
+    885,
+    140,
+    903.29,
+    148
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    885,
+    130,
+    900.96,
+    138
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_tx2",
+   "rect": [
+    1035,
+    140,
+    1053.29,
+    148
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1035,
+    130,
+    1050.96,
+    138
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_in",
+   "rect": [
+    1755,
+    790,
+    1769.4,
+    798
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1755,
+    780,
+    1770.96,
+    788
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_out",
+   "rect": [
+    1955,
+    790,
+    1973.68,
+    798
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1945,
+    765,
+    1964.85,
+    773
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_avdd",
+   "rect": [
+    2115,
+    770,
+    2139.13,
+    778
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    2115,
+    760,
+    2130.96,
+    768
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_5v",
+   "rect": [
+    1675,
+    790,
+    1691.34,
+    798
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1675,
+    780,
+    1690.96,
+    788
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_mic",
+   "rect": [
+    1635,
+    455,
+    1654.83,
+    463
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1640,
+    420,
+    1652.06,
+    428
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_fb",
+   "rect": [
+    1915,
+    320,
+    1929.79,
+    328
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1915,
+    310,
+    1930.96,
+    318
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_sok1",
+   "rect": [
+    1585,
+    130,
+    1608.73,
+    138
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1585,
+    120,
+    1600.96,
+    128
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_couple",
+   "rect": [
+    1635,
+    195,
+    1664.58,
+    203
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1640,
+    160,
+    1652.06,
+    168
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_byp",
+   "rect": [
+    1845,
+    290,
+    1865.23,
+    298
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1845,
+    280,
+    1864.85,
+    288
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_vdd",
+   "rect": [
+    2035,
+    290,
+    2055.23,
+    298
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    2035,
+    280,
+    2050.96,
+    288
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_ring",
+   "rect": [
+    605,
+    1130,
+    625.62,
+    1138
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    610,
+    1105,
+    635.68,
+    1113
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_clamp",
+   "rect": [
+    795,
+    1075,
+    822.62,
+    1083
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    800,
+    1050,
+    807.39,
+    1058
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_f",
+   "rect": [
+    950,
+    1250,
+    960.89,
+    1258
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    950,
+    1240,
+    957.39,
+    1248
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_f2",
+   "rect": [
+    995,
+    1170,
+    1009.79,
+    1178
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1000,
+    1145,
+    1011.29,
+    1153
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_hook",
+   "rect": [
+    355,
+    920,
+    379.13,
+    928
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    360,
+    895,
+    371.68,
+    903
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b",
+   "rect": [
+    660,
+    1030,
+    672.84,
+    1038
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    660,
+    1020,
+    675.18,
+    1028
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_sense",
+   "rect": [
+    870,
+    930,
+    897.63,
+    938
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    870,
+    920,
+    894.9,
+    928
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R1",
+   "rect": [
+    245,
+    420,
+    253.95,
+    428
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    250,
+    395,
+    278.8,
+    403
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_bal1",
+   "rect": [
+    330,
+    320,
+    352.18,
+    328
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    330,
+    310,
+    358.8,
+    318
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_bal2",
+   "rect": [
+    330,
+    250,
+    352.18,
+    258
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    330,
+    240,
+    358.8,
+    248
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R6",
+   "rect": [
+    630,
+    350,
+    638.95,
+    358
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    630,
+    340,
+    653.35,
+    348
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b1",
+   "rect": [
+    110,
+    250,
+    126.73,
+    258
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    110,
+    240,
+    133.35,
+    248
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b2",
+   "rect": [
+    110,
+    180,
+    126.73,
+    188
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    110,
+    170,
+    133.35,
+    178
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R4",
+   "rect": [
+    430,
+    340,
+    438.95,
+    348
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    430,
+    330,
+    453.35,
+    338
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_c1",
+   "rect": [
+    775,
+    460,
+    791.34,
+    468
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    780,
+    435,
+    807.62,
+    443
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_c2",
+   "rect": [
+    775,
+    360,
+    791.34,
+    368
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    780,
+    335,
+    807.62,
+    343
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_b3",
+   "rect": [
+    1110,
+    480,
+    1126.73,
+    488
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1110,
+    460,
+    1121.29,
+    468
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_tx1",
+   "rect": [
+    785,
+    210,
+    803.29,
+    218
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    790,
+    185,
+    797.39,
+    193
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_tx2",
+   "rect": [
+    935,
+    210,
+    953.29,
+    218
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    940,
+    185,
+    947.39,
+    193
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_pull",
+   "rect": [
+    1915,
+    1310,
+    1934.84,
+    1318
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1920,
+    1285,
+    1931.29,
+    1293
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_mic",
+   "rect": [
+    1590,
+    520,
+    1609.83,
+    528
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1590,
+    510,
+    1603.23,
+    518
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R6d",
+   "rect": [
+    1910,
+    500,
+    1922.84,
+    508
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1910,
+    490,
+    1933.35,
+    498
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_fb",
+   "rect": [
+    1910,
+    390,
+    1924.79,
+    398
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1910,
+    380,
+    1923.23,
+    388
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_sok1",
+   "rect": [
+    1475,
+    190,
+    1498.73,
+    198
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1480,
+    165,
+    1487.39,
+    173
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_in",
+   "rect": [
+    1715,
+    190,
+    1729.4,
+    198
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1720,
+    165,
+    1731.29,
+    173
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "Z1",
+   "rect": [
+    765,
+    1065,
+    771.9,
+    1071.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "Z2",
+   "rect": [
+    770,
+    1165,
+    776.9,
+    1171.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U1",
+   "rect": [
+    850,
+    1170,
+    858.95,
+    1178
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    845,
+    1120,
+    866.4,
+    1128
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D_clamp",
+   "rect": [
+    845,
+    1060,
+    872.62,
+    1068
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    845,
+    1050,
+    885.85,
+    1058
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D3",
+   "rect": [
+    205,
+    555,
+    213.95,
+    563
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    235,
+    510,
+    275.85,
+    518
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D4",
+   "rect": [
+    210,
+    515,
+    218.95,
+    523
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    260,
+    490,
+    300.85,
+    498
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U2",
+   "rect": [
+    1115,
+    1185,
+    1123.95,
+    1193
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1120,
+    1125,
+    1196.9,
+    1133
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "D_bridge",
+   "rect": [
+    340,
+    1260,
+    368.41,
+    1268
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    340,
+    1235,
+    359.06,
+    1243
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U3",
+   "rect": [
+    435,
+    965,
+    443.95,
+    973
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    435,
+    885,
+    481.69,
+    893
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "Q1",
+   "rect": [
+    625,
+    950,
+    632.88,
+    956.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "Q2",
+   "rect": [
+    745,
+    960,
+    754.34,
+    968
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    745,
+    940,
+    781.18,
+    948
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "T1",
+   "rect": [
+    1085,
+    1015,
+    1093.17,
+    1023
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1085,
+    915,
+    1124.3,
+    923
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U4A",
+   "rect": [
+    485,
+    445,
+    504.46,
+    453
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    485,
+    335,
+    551.27,
+    343
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U4B",
+   "rect": [
+    1000,
+    425,
+    1019.46,
+    433
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    995,
+    365,
+    1061.27,
+    373
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U4C",
+   "rect": [
+    1120,
+    425,
+    1139.84,
+    433
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1115,
+    365,
+    1181.27,
+    373
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U4D",
+   "rect": [
+    1780,
+    475,
+    1799.84,
+    483
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1775,
+    415,
+    1841.27,
+    423
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J1_CORE",
+   "rect": [
+    1185,
+    1480,
+    1211.6,
+    1486.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J2_CORE",
+   "rect": [
+    1645,
+    1480,
+    1671.6,
+    1486.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "J3_KEY",
+   "rect": [
+    1745,
+    1480,
+    1766.35,
+    1486.75
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "SW1",
+   "rect": [
+    1880,
+    1310,
+    1895.17,
+    1318
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1880,
+    1290,
+    1912.3,
+    1298
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "FB1",
+   "rect": [
+    1480,
+    720,
+    1492.84,
+    728
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1470,
+    680,
+    1527.59,
+    688
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U7",
+   "rect": [
+    1795,
+    795,
+    1803.95,
+    803
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1795,
+    735,
+    1836.76,
+    743
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "MK1",
+   "rect": [
+    1450,
+    490,
+    1464.39,
+    498
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1455,
+    410,
+    1544.11,
+    418
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "U6",
+   "rect": [
+    1845,
+    225,
+    1853.95,
+    233
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    1845,
+    155,
+    1870.3,
+    163
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "SP1",
+   "rect": [
+    2015,
+    230,
+    2028.23,
+    238
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    2035,
+    180,
+    2111.64,
+    188
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R2",
+   "rect": [
+    220,
+    480,
+    228.95,
+    488
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    250,
+    455,
+    278.8,
+    463
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R3",
+   "rect": [
+    400,
+    420,
+    408.95,
+    428
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    410,
+    395,
+    433.35,
+    403
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R5",
+   "rect": [
+    405,
+    460,
+    413.95,
+    468
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    425,
+    435,
+    448.35,
+    443
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_fsk_g1",
+   "rect": [
+    910,
+    415,
+    939.57,
+    423
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    925,
+    390,
+    936.29,
+    398
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_fsk_g2",
+   "rect": [
+    1055,
+    480,
+    1084.57,
+    488
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1060,
+    455,
+    1075.18,
+    463
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_cmp_ref",
+   "rect": [
+    1185,
+    480,
+    1219.23,
+    488
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1190,
+    455,
+    1201.29,
+    463
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_cmp_hyst",
+   "rect": [
+    1245,
+    480,
+    1283.9,
+    488
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1250,
+    455,
+    1259.72,
+    463
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_mic_b",
+   "rect": [
+    1695,
+    450,
+    1722.62,
+    458
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1685,
+    425,
+    1700.18,
+    433
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "R_spk_fb",
+   "rect": [
+    1965,
+    140,
+    1994.57,
+    148
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1970,
+    115,
+    1981.29,
+    123
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "C_hook",
+   "rect": [
+    1985,
+    1330,
+    2009.13,
+    1338
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Value}",
+   "rect": [
+    1985,
+    1310,
+    2004.85,
+    1318
+   ]
+  },
+  {
+   "kind": "DESIGNATOR",
+   "label": "OLED1",
+   "rect": [
+    2005,
+    1515,
+    2027.96,
+    1523
+   ]
+  },
+  {
+   "kind": "VALUE",
+   "label": "={Manufacturer Part}",
+   "rect": [
+    2005,
+    1415,
+    2096.04,
+    1423
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "1. PSTN 高压接口 / 振铃检测 / 有源电子电感（DAA）",
+   "rect": [
+    30,
+    1225,
+    196.46,
+    1233
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "2. 抗侧音混合电桥 / 接收链路",
+   "rect": [
+    30,
+    590,
+    120.62,
+    598
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "3. FSK 来电显示比较器 / PWM 发送滤波",
+   "rect": [
+    730,
+    590,
+    855.23,
+    598
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "4. STM32F401RCT6 核心板插座 / 键盘 / OLED / 三地隔离",
+   "rect": [
+    1220,
+    1225,
+    1400.09,
+    1233
+   ]
+  },
+  {
+   "kind": "COMMENT",
+   "label": "5. 话筒前置放大 / NS8002 BTL 功放",
+   "rect": [
+    1450,
+    590,
+    1561.64,
+    598
+   ]
+  }
+ ],
+ "text_margin": 1,
+ "defer_label_avoidance": true
+}
