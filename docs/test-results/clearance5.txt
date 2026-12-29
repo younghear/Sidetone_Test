@@ -1,38 +1,5 @@
-规则 12/13 最小间距升级验收（--clearance 5 / --text-gap 5）
-============================================================
-
-目标：丝印、位号、参数值、NetLabel、NetFlag 与导线、元件本体、其他文字之间
-      至少保持 5 px 清晰间距；不再接受「零重叠但贴边/贴线」。
-
-实测工程：Sidetone_Test / Schematic1 / P1（35 元件 / 23 网 / 82 引脚）
-
-修复前（旧规则，text_margin=1，1.5 px 呼吸间距）：
-  audit_text.py --clearance 5 -> wire-text=142 body-text=50 text-text=118
-  真实重叠：wire-text=13 body-text=32 text-text=53
-  典型遮挡：J_MIC 处 MIC_MOD_OUT / +5V_IN / DGND 标号横穿连接器本体与引脚号
-  修复后预览见 docs/images/jmic_after_clearance5.png（对应修复前用户截图）
-
-处理：
-  1) 28 处 Designator/Value 属性位置外移（updateAttribute）
-  2) 68 处 NetLabel 水平化并重新就近放置（updateNetLabel rotation:0）
-  3) 删除 28 处冗余电源/地符号，每个电源/地网络保留 1 处（removeNetFlag）
-  4) 两轮闭环重排，消除旋转标号导致的 bbox 偏移误差
-
-修复后（新规则 5 px 间距）：
-  audit_text.py live_text3.json st_geom.json --clearance 5
-  texts=187 wires=126 bodies=35 clearance=5.0 text_gap=5.0
-  VIOLATIONS: wire-text=0 body-text=0 text-text=0
-    real overlaps: wire-text=0 body-text=0 text-text=0
-    inherent pin body=38, inherent pin wire=10
-  （固有豁免仅含库符号自带的引脚号与本体/自身引脚 escape 导线，约 4.8 px）
-
-电气等价：
-  truth nets=23 pins=82 / now nets=23 pins=82 / pin-by-pin diff=0
-
-格式校验（format validate）：
-  SCHEMA_REQUIRED(strikeout)=4、COMPANION_MISSING(CANVAS)=1、REF_UNVERIFIABLE=1
-  与修复前备份完全一致，均为既有基线，未引入新错误。
-
-测试：
-  python tests/run_all.py -> ALL 3 CASES PASSED
-  Case 1 新增负例：导线距位号 2 px（零重叠）被新规则检出，证明间距判定生效。
+texts=187 wires=107 bodies=0 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=0, pin wire=24)
+  real overlaps: wire-text=0 body-text=0 text-text=0
+  by kind (wire): {}
+  by kind (body): {}

@@ -1,0 +1,18 @@
+{
+ "summary": {
+  "power_nets": [
+   "+5V_IN",
+   "3V3_AVDD",
+   "AGND",
+   "DGND",
+   "LINE_GND"
+  ],
+  "netflags": 31,
+  "netlabels": 40,
+  "netlabel_violations": 0,
+  "floating_flags": 0,
+  "ok": true
+ },
+ "netlabel_violations": [],
+ "floating_flags": []
+}

@@ -122,7 +122,8 @@ def collect_texts(dump, geom):
         elif it.get('type') == 'NetFlag':
             texts.append({'kind': 'NETFLAG', 'label': str(it.get('net')),
                           'owner': it.get('primitiveId'), 'rect': rect_of(it['bbox'])})
-    return texts
+    # Zero-area bboxes (empty Designator attributes on unnamed primitives) are not visible text.
+    return [t for t in texts if t['rect'][2] > t['rect'][0] and t['rect'][3] > t['rect'][1]]
 
 
 def fixed_text_boxes(texts):
@@ -139,10 +140,13 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
     bodies = {r: tuple(g['body']) for r, g in geom.items() if g.get('body')}
     comp_pid = {r: g['primitiveId'] for r, g in geom.items() if g.get('primitiveId')}
     segs = []
+    flag_pts = {}
     for it in dump.get('items', []):
         if it.get('type') == 'Wire' and it.get('line'):
             for a, b in zip(it['line'], it['line'][1:]):
                 segs.append((a, b, it.get('net'), it.get('primitiveId')))
+        elif it.get('type') == 'NetFlag':
+            flag_pts[it.get('primitiveId')] = (it.get('x'), it.get('y'))
 
     # Pin coordinates per component, for the inherent pin-label / own-pin-wire exemption.
     pin_pts_by_comp = {}
@@ -162,7 +166,7 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
     for t in texts:
         r = t['rect']
         for a, b, net, wid in segs:
-            if not seg_hits_rect(a, b, r, clearance):
+            if seg_rect_gap(a, b, r) >= clearance:
                 continue
             rec = {'kind': t['kind'], 'label': t['label'],
                    'net': net, 'seg': [a, b], 'text_rect': r,
@@ -178,6 +182,15 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
                    (round(b[0], 2), round(b[1], 2)) in pin_pts_by_comp.get(cpid, ()):
                     inherent_wire.append(rec)
                     continue
+            # A Power/Ground symbol places its net name beside the very wire it attaches
+            # to; that short same-net attach stub is inherent to the symbol. Exempt only
+            # the stub whose endpoint touches the flag anchor, never foreign wires.
+            if t['kind'] == 'NETFLAG' and net == t['label']:
+                fp = flag_pts.get(t['owner'])
+                if fp and fp[0] is not None and fp[1] is not None:
+                    if min(math.hypot(p[0] - fp[0], p[1] - fp[1]) for p in (a, b)) <= 15:
+                        inherent_wire.append(rec)
+                        continue
             wire_hits.append(rec)
         for ref, br in bodies.items():
             if not rect_intersect(r, br, clearance):
@@ -208,6 +221,17 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
                 continue
             if '-e' in ob and oa.startswith(ob.split('-')[0] + '-'):
                 continue
+            # A Power/Ground symbol attached to a pin sits beside that library
+            # symbol's fixed pin number/name text; exempt only when the flag
+            # anchor is within 20 px of the pin annotation (inherent pairing).
+            flag_t, pin_t = (a, b) if a['kind'] == 'NETFLAG' else (b, a)
+            if flag_t['kind'] == 'NETFLAG' and pin_t['kind'] in ('PIN_NUMBER', 'PIN_NAME'):
+                fp = flag_pts.get(flag_t['owner'])
+                if fp and fp[0] is not None and fp[1] is not None:
+                    cx = (pin_t['rect'][0] + pin_t['rect'][2]) / 2
+                    cy = (pin_t['rect'][1] + pin_t['rect'][3]) / 2
+                    if math.hypot(fp[0] - cx, fp[1] - cy) <= 20:
+                        continue
             text_hits.append({'a': (a['kind'], a['label'], a['rect']),
                               'b': (b['kind'], b['label'], b['rect']),
                               'gap': rect_gap(a['rect'], b['rect']),

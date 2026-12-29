@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 15 rules (condensed)
+## The 16 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -28,8 +28,8 @@ These are the acceptance criteria. Every routing decision must be justified agai
    in their own region and do not interleave.
 9. Do not draw a long detour just to have zero crossings: short first, no body crossing,
    readability first.
-10. **Ground and power must use the dedicated power-flag symbol** (`addNetFlag`), never
-    only a NetLabel.
+10. **Ground and power use the dedicated power/ground symbol** (`addNetFlag`), never only a
+    NetLabel. See rule 16 for the full symbolization requirement.
 11. Parallel wire spacing: reasonable pitch — not glued together, not absurdly far apart.
 12. **Silkscreen and label legibility: text must never be covered by — or even touch — a wire or
     a component; keep a real clear gap.** Every visible text box — component designator
@@ -72,6 +72,18 @@ These are the acceptance criteria. Every routing decision must be justified agai
     Never leave a 5 px dog-leg just because it is electrically correct; small component
     repositioning is explicitly allowed (rules 1–13 still apply). `audit_topology.py`
     reports `jogs` and both `u_detours` and `jogs` must be 0.
+16. **Power / ground (ACC / VCC / +5V / 3V3 / GND / AGND / DGND / LINE_GND) must be drawn with
+    the dedicated circuit symbols, not NetLabel net numbers.** Every supply and ground net is
+    represented by `addNetFlag` (`type: "Power"` for supplies, `"Ground"` / `"AnalogGround"` /
+    `"ProtectGround"` for grounds) placed on a same-net wire endpoint; **no NetLabel may exist
+    on a power/GND net**, and a power/GND connection must never be a plain blue network text.
+    Do not leave a signal NetLabel and a power/ground symbol stacked on the same stub — replace
+    the NetLabel with the symbol (`removeNetLabel` after placing the anchored `addNetFlag`).
+    Flag anchors must touch a same-net wire (≤ 5 px), otherwise the wire silently falls back
+    to an auto net `$1Nxxxx`; after relocating flags, always re-run the pin-by-pin netlist diff.
+    For cramped areas (e.g. an LDO's ADJ/VOUT/VIN pins 10 px apart) rotate the flag
+    (`rotation: 0/90/180/270`) and/or move the component's `Designator`/`Name` attributes to
+    keep rules 12/13 at 5 px. `scripts/audit_power_flags.py` checks this rule.
 
 ## Workflow
 
@@ -236,6 +248,12 @@ pre-existing baseline noise on this project; anything else is a real error.
     attributes and attached wires by the same delta so the short segment disappears — then
     re-run the netlist + text-clearance audits. `scripts/route_schematic.py` uses
     `tree_routing: true` by default to grow T-branch trees instead of star/U detours.
+3c. **Power / ground symbol audit (rule 16)** — run
+    `scripts/audit_power_flags.py text_dump.json`.
+    Require `netlabel_violations = 0` (no NetLabel on any supply/GND net) and
+    `floating_flags = 0` (every NetFlag anchored on a same-net wire ≤ 5 px). Supply/GND
+    nets are detected by name pattern (`GND`, `AGND`, `DGND`, `LINE_GND`, `VCC`, `ACC`,
+    `+5V`, `3V3_*`, ...); add unusual names with `--power-nets`.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -291,11 +309,24 @@ reversible only if you kept the snapshot.
   candidate intersecting fixed text / NetFlag bbox / symbol body / wire segment / already
   placed label, and add forbidden corridors around dense header pairs so labels sit outside
   the pin-number strips. `updateNetLabel` changes only display position, not the binding.
-- **NetFlag cleanup**: `addNetFlag` overwrites the net of the wire it lands on, so relocate
-  only onto same-net wire points. Redundant ground/power flags in dense areas can simply be
-  removed (each wire keeps its own NetLabel, and the net still has other flags nearby) —
-  this avoids stacked/overlapping flag symbols. Rotating a NetFlag (`rotation: 90/180/270`)
-  produces unreliable `getPrimitivesBBox` offsets; keep `rotation: 0`.
+- **Rule 16 power/GND symbolization**: replace, don't stack. For each supply/GND NetLabel,
+  find its parent wire, take the endpoint farthest from the component pin (the outer stub
+  end), place `addNetFlag({type:"Power"|"Ground", net, x, y, rotation:0, mirror:false})`
+  there, then `removeNetLabel`. Keep only one symbol per stub. `addNetFlag` overwrites the
+  net of the wire it lands on — never put a flag on a different-net wire, and verify every
+  flag anchor touches a same-net wire (`audit_power_flags.py`), or EDA silently assigns
+  `$1Nxxxx` to the wire. `sch_SourcePrimitiveWire.add` auto-creates a NetLabel on the new
+  wire; remove that auto label after adding the NetFlag (and check the netlist afterwards).
+- **NetFlag rotation is reliable** (verified on v4.1.128). For an anchor `(x,y)` and the
+  measured `rotation: 0` bbox corners `(dx,dy)` relative to the anchor, rotation `r` maps
+  `(dx,dy)` to: `0:(dx,dy)`, `90:(-dy,dx)`, `180:(-dx,-dy)`, `270:(dy,-dx)`. Typical
+  rot-0 text boxes: Ground `[x-10.5, y-19.5, x+10.5, y-9.5]` (above anchor), Power
+  `[x-5.5, y+4.5, x+5.5, y+10.5]` (below anchor). Use `0/180` first (horizontal text),
+  `90/270` only when pins are ≤10 px apart and horizontal labels would overlap.
+- **`audit_text.py` exemptions for rule 16**: a power/GND symbol's own same-net attach stub
+  (endpoint within 15 px of the flag anchor) is inherent to the symbol and exempt from the
+  wire-text gap; a fixed library pin number/name within 20 px of a flag anchored at that pin
+  is exempt from the text-text gap. All foreign wires/bodies/texts still require 5 px.
 - **Clearance beats zero-overlap**: the earlier 1.5 px breathing gap / 2 px text margin still
   produced labels visually glued to wires and symbol outlines (76 wire-text pairs within 1.5 px
   on the 35-component minimal sheet). Rules 12/13 now enforce a 5 px clear gap by default;
@@ -336,6 +367,8 @@ reversible only if you kept the snapshot.
 - `scripts/audit_text.py` — rules 12/13 audit: wire/body/text occlusion + minimum-clearance report.
 - `scripts/audit_topology.py` — rules 14/15 audit: U-shaped detour + small-jog detection,
   junction / length metrics.
+- `scripts/audit_power_flags.py` — rule 16 audit: power/GND nets must use NetFlag symbols
+  (no NetLabel) and every flag must be anchored on a same-net wire.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -345,6 +378,7 @@ reversible only if you kept the snapshot.
 lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
 python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12/13 baseline
 python scripts/audit_topology.py text_dump.json                       # rules 14/15 U-detour + jog audit
+python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
