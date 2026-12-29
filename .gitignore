@@ -3,3 +3,4 @@ __pycache__/
 tests/out/
 .workbuddy/
 .WorkBuddy/
+docs/video/*.miora

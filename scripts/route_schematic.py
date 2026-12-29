@@ -21,7 +21,8 @@ plan.json:
       "text_boxes": [                          # rule 12: fixed text to avoid
           {"kind": "DESIGNATOR", "label": "R1", "rect": [x1,y1,x2,y2]}
       ],
-      "text_margin": 2                          # halo around fixed text boxes
+      "text_margin": 5,                         # min clearance (px) around fixed text boxes
+      "label_clearance": 5                      # min gap (px) around generated labels/flags
     }
 
 Output route.json:
@@ -69,12 +70,15 @@ class Router(object):
         self.fail = []
         self.covered = set()
 
-        # Rule 12: fixed text boxes (designator / value / pin text / comments)
-        m = plan.get('text_margin', 2)
-        self.TEXT = []
-        for tb in plan.get('text_boxes', []):
-            r = tb['rect'] if isinstance(tb, dict) else tb
-            self.TEXT.append((r[0] - m, r[1] - m, r[2] + m, r[3] + m))
+        # Rules 12 & 13: fixed text boxes (designator / value / pin text / comments)
+        # and generated NetLabel / NetFlag text must keep a real clearance, not just
+        # avoid overlap. Default 5 px = one routing grid (~0.6x text height).
+        m = plan.get('text_margin', 5)
+        self.LABEL_CLEARANCE = plan.get('label_clearance', m)
+        self.TEXT_RAW = [tuple(tb['rect'] if isinstance(tb, dict) else tb)
+                         for tb in plan.get('text_boxes', [])]
+        self.TEXT = [(r[0] - m, r[1] - m, r[2] + m, r[3] + m)
+                     for r in self.TEXT_RAW]
         self.LABEL_BOXES = []
         self.LABEL_KIND = {}   # net -> 'label' | 'flag'
 
@@ -149,35 +153,37 @@ class Router(object):
         return (x, y, x + w, y + 8)
 
     def label_rect_ok(self, x, y, net, kind, side=None):
-        if not self.TEXT:
-            return True
+        c = self.LABEL_CLEARANCE
         r = self.label_rect(x, y, net, kind, side)
-        for br in self.SOLID.values():
-            if self.rect_intersect(r, br):
+        rc = (r[0] - c, r[1] - c, r[2] + c, r[3] + c)
+        for br in self.B.BODY.values():
+            if self.rect_intersect(rc, br):
                 return False
-        for tr in self.TEXT:
-            if self.rect_intersect(r, tr):
+        for tr in self.TEXT_RAW:
+            if self.rect_intersect(rc, tr):
                 return False
         for lr in self.LABEL_BOXES:
-            if self.rect_intersect(r, lr):
+            if self.rect_intersect(rc, lr):
                 return False
-        # do not let a generated label sit on an already-laid wire (except its own anchor)
-        for qx in range(int(r[0]) // self.G * self.G, int(r[2]) + 1, self.G):
-            for qy in range(int(r[1]) // self.G * self.G, int(r[3]) + 1, self.G):
-                if (qx, qy) != (x, y) and self.occ.get((qx, qy)):
+        # no wire may come within `c` of a generated label (its own anchor excepted)
+        for qx in range(int(rc[0]) // self.G * self.G, int(rc[2]) + 1, self.G):
+            for qy in range(int(rc[1]) // self.G * self.G, int(rc[3]) + 1, self.G):
+                if (qx, qy) == (x, y):
+                    continue
+                if any(n != net for n in self.occ.get((qx, qy), ())):
                     return False
         return True
 
     def reserve_label_rect(self, x, y, net, kind, side=None):
-        if self.TEXT:
-            r = self.label_rect(x, y, net, kind, side)
-            self.LABEL_BOXES.append(r)
-            # From here on, later wires (explicit buses and A* links) must avoid
-            # generated NetLabel / NetFlag text as well (rules 12 & 13).
-            # On dense sheets set plan["defer_label_avoidance"]=true and fix the
-            # resulting label collisions after writing with updateNetLabel.
-            if not self.plan.get('defer_label_avoidance'):
-                self.TEXT.append(r)
+        c = self.LABEL_CLEARANCE
+        r = self.label_rect(x, y, net, kind, side)
+        self.LABEL_BOXES.append(r)
+        # From here on, later wires (explicit buses and A* links) must avoid
+        # generated NetLabel / NetFlag text with the full clearance (rules 12 & 13).
+        # On dense sheets set plan["defer_label_avoidance"]=true and fix the
+        # resulting label collisions after writing with updateNetLabel.
+        if not self.plan.get('defer_label_avoidance'):
+            self.TEXT.append((r[0] - c, r[1] - c, r[2] + c, r[3] + c))
 
     def pin_net(self, k):
         return self.B.PIN2NET.get(k)

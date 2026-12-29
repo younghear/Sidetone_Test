@@ -1,17 +1,125 @@
 ======================================================================
 TEST: case1_audit_text.py
---- Case 1 positive: clean routed sheet (Schematic2/P1_1, 35 components) ---
-texts=217 wires=95 bodies=35
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin text=19)
+--- Case 1 positive: synthetic clean sheet (default --clearance 5) ---
+texts=2 wires=1 bodies=1 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=0, pin wire=0)
+  real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
---- Case 1 negative: injected wire crossing designator J1 ---
-texts=217 wires=96 bodies=35
-VIOLATIONS: wire-text=1 body-text=0 text-text=0 (inherent pin text=19)
-  by kind (wire): {'DESIGNATOR': 1}
+--- Case 1 legacy baseline: Schematic2/P1_1 (0-overlap vs 5 px clearance) ---
+texts=217 wires=95 bodies=35 clearance=0.0 text_gap=0.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=19, pin wire=0)
+  real overlaps: wire-text=0 body-text=0 text-text=0
+  by kind (wire): {}
   by kind (body): {}
-  WIRE DESIGNATOR J1 crosses INJECTED_FAULT [[29.999999999999993, 369.0], [77.39306640625, 369.0]]
-PASS case1: clean=0/0/0, injected wire-text=1
+texts=217 wires=95 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=95 body-text=24 text-text=46 (inherent pin body=38, pin wire=10)
+  real overlaps: wire-text=0 body-text=0 text-text=0
+  by kind (wire): {'DESIGNATOR': 1, 'VALUE': 2, 'NETFLAG': 7, 'NETLABEL': 85}
+  by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
+  WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1900, 740], [1900, 750]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1700, 720], [1710, 720]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[140, 790], [140, 800]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[715, 930], [740, 930]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[695, 730], [720, 730]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[1460, 760], [1460, 770]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[1540, 760], [1540, 770]] gap=4.50
+  BODY VALUE ={Value} covered by C_iso gap=3.00
+  BODY VALUE ={Value} covered by C1 gap=3.00
+  BODY DESIGNATOR R_lim covered by R_lim gap=1.00
+  BODY VALUE ={Value} covered by R_lim gap=3.00
+  BODY VALUE ={Value} covered by R1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx2 gap=3.00
+  BODY DESIGNATOR R2 covered by D4 gap=2.00
+  BODY VALUE ={Value} covered by R2 gap=3.00
+  BODY VALUE ={Value} covered by R3 gap=3.00
+  TEXT ('DESIGNATOR', 'C_bal') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_f1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_b') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx2') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('NETLABEL', 'AGND') gap=3.60
+  TEXT ('VALUE', '={Value}') vs ('NETLABEL', 'AGND') gap=2.04
+  TEXT ('DESIGNATOR', 'C_avdd') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
+--- Case 1 negative A: injected wire crossing designator J1 ---
+texts=217 wires=96 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=96 body-text=24 text-text=46 (inherent pin body=38, pin wire=10)
+  real overlaps: wire-text=1 body-text=0 text-text=0
+  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETFLAG': 7, 'NETLABEL': 85}
+  by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
+  WIRE DESIGNATOR J1 INJECTED_FAULT [[29.999999999999993, 369.0], [77.39306640625, 369.0]] gap=0.00
+  WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1900, 740], [1900, 750]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1700, 720], [1710, 720]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[140, 790], [140, 800]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[715, 930], [740, 930]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[695, 730], [720, 730]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[1460, 760], [1460, 770]] gap=4.50
+  BODY VALUE ={Value} covered by C_iso gap=3.00
+  BODY VALUE ={Value} covered by C1 gap=3.00
+  BODY DESIGNATOR R_lim covered by R_lim gap=1.00
+  BODY VALUE ={Value} covered by R_lim gap=3.00
+  BODY VALUE ={Value} covered by R1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx2 gap=3.00
+  BODY DESIGNATOR R2 covered by D4 gap=2.00
+  BODY VALUE ={Value} covered by R2 gap=3.00
+  BODY VALUE ={Value} covered by R3 gap=3.00
+  TEXT ('DESIGNATOR', 'C_bal') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_f1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_b') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx2') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('NETLABEL', 'AGND') gap=3.60
+  TEXT ('VALUE', '={Value}') vs ('NETLABEL', 'AGND') gap=2.04
+  TEXT ('DESIGNATOR', 'C_avdd') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
+--- Case 1 negative B: injected wire 2 px from designator J1 (no overlap) ---
+texts=217 wires=96 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=96 body-text=24 text-text=46 (inherent pin body=38, pin wire=10)
+  real overlaps: wire-text=0 body-text=0 text-text=0
+  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETFLAG': 7, 'NETLABEL': 85}
+  by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
+  WIRE DESIGNATOR J1 INJECTED_NEAR [[29.999999999999993, 363.0], [77.39306640625, 363.0]] gap=2.00
+  WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
+  WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1900, 740], [1900, 750]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[1700, 720], [1710, 720]] gap=4.50
+  WIRE NETFLAG 3V3_AVDD 3V3_AVDD [[140, 790], [140, 800]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[715, 930], [740, 930]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[695, 730], [720, 730]] gap=4.50
+  WIRE NETFLAG +5V_IN +5V_IN [[1460, 760], [1460, 770]] gap=4.50
+  BODY VALUE ={Value} covered by C_iso gap=3.00
+  BODY VALUE ={Value} covered by C1 gap=3.00
+  BODY DESIGNATOR R_lim covered by R_lim gap=1.00
+  BODY VALUE ={Value} covered by R_lim gap=3.00
+  BODY VALUE ={Value} covered by R1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx1 gap=3.00
+  BODY VALUE ={Value} covered by R_tx2 gap=3.00
+  BODY DESIGNATOR R2 covered by D4 gap=2.00
+  BODY VALUE ={Value} covered by R2 gap=3.00
+  BODY VALUE ={Value} covered by R3 gap=3.00
+  TEXT ('DESIGNATOR', 'C_bal') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_f1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_b') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx1') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_tx2') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_in') vs ('NETLABEL', 'AGND') gap=3.60
+  TEXT ('VALUE', '={Value}') vs ('NETLABEL', 'AGND') gap=2.04
+  TEXT ('DESIGNATOR', 'C_avdd') vs ('VALUE', '={Value}') gap=2.00
+  TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
+PASS case1: clean=0/0/0, legacy 0-overlap but 95 clearance violations, injected crossing=96, injected 2px-near=1 (overlap=0)
 ======================================================================
 TEST: case2_merge_verify.py
 nets 82 segments 398 union_equal True

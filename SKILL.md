@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over silkscreen/designator/value/net-label/net-flag/comment text, no overlapping silkscreen labels, short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -31,20 +31,28 @@ These are the acceptance criteria. Every routing decision must be justified agai
 10. **Ground and power must use the dedicated power-flag symbol** (`addNetFlag`), never
     only a NetLabel.
 11. Parallel wire spacing: reasonable pitch — not glued together, not absurdly far apart.
-12. **Silkscreen and label legibility: text must never be covered by a wire or a component.**
-    Every visible text box — component designator (`Designator`), value/part text (`Name` on
-    the component), pin name / pin number, NetLabel text, NetFlag name text, and free comment
-    text — must stay clear of all wire segments and all component symbol bodies. Move the wire
-    route, the NetLabel/NetFlag anchor, or the component (or its attribute position via
-    `updateAttribute`) to resolve it; do not accept "the netlist is still correct" when a label
-    is unreadable. Pin names/numbers drawn inside their own symbol body are inherent to that
-    library symbol and are not counted as a body violation.
-13. **Silkscreen/labels must not overlap each other.** Visible text boxes (designators, values,
-    pin names/numbers, NetLabel text, NetFlag names, comments) must be pairwise disjoint with a
-    small breathing gap. Resolve by moving the attribute position (`updateAttribute`), the
-    NetLabel/NetFlag anchor, or the component — never by hiding text. Pin name/number boxes
-    belonging to the same library symbol are laid out by the symbol itself and are exempt from
-    mutual overlap.
+12. **Silkscreen and label legibility: text must never be covered by — or even touch — a wire or
+    a component; keep a real clear gap.** Every visible text box — component designator
+    (`Designator`), value/part text (`Name` on the component), pin name / pin number, NetLabel
+    text, NetFlag name text, and free comment text — must stay at least `text_clearance` px
+    (**default 5 px = one 5 px routing grid, ≈0.6× text height; never 0**) away from every wire
+    segment and every component symbol body. Zero-overlap is NOT acceptable: a label whose
+    bounding box touches or sits 1–2 px from a wire, a pin mark, or a symbol outline is a
+    violation. Move the wire route, the NetLabel/NetFlag anchor (`updateNetLabel`), the
+    component, or its attribute position (`updateAttribute`) to resolve it; do not accept "the
+    netlist is still correct" when a label is unreadable or cramped. Pin names/numbers drawn
+    by their own library symbol are inherent to that symbol (their distance to the symbol
+    outline is fixed by the library) and are exempt from the **self-body** clearance check;
+    a wire that attaches to that very pin is also exempt from its own pin-number/name gap
+    (library symbols place pin numbers ~4.8 px from the pin, so an attached wire cannot do
+    better). All other wires, foreign symbol bodies and other texts still require the full gap.
+13. **Silkscreen/labels must not overlap or touch each other; keep a real clear gap.** Visible
+    text boxes (designators, values, pin names/numbers, NetLabel text, NetFlag names, comments)
+    must be pairwise separated by at least `text_gap` px (**default 5 px, same as
+    `text_clearance`**). Resolve by moving the attribute position (`updateAttribute`), the
+    NetLabel/NetFlag anchor, or the component — never by hiding text or shrinking the font. Pin
+    name/number boxes belonging to the same library symbol are laid out by the symbol itself
+    and are exempt from mutual overlap.
 
 ## Workflow
 
@@ -136,12 +144,13 @@ coordinates — never reuse pre-move coordinates.
 - A* moves on a lattice (5 px in the reference), penalises bends (`bend≈0.9`), and
   refuses: foreign-net occupied cells, symbol bodies (true bbox, not a padded halo),
   foreign pin bars, pins sitting between lattice samples (sample at 1 px granularity),
-  foreign-net rays out of a pin, and **fixed text boxes** (`plan.text_boxes`, with
-  `plan.text_margin`, default 2 px) so rule 12 is satisfied by construction. When
-  `text_boxes` is present, NetLabel/NetFlag placement also checks that the generated
-  label text does not land on a fixed text box or a component body. If a pin escape is
-  blocked by its own component's designator/value text, move that attribute with
-  `updateAttribute` (or widen `stub_dists`) rather than cutting through the text.
+  foreign-net rays out of a pin, and **fixed text boxes inflated by `plan.text_margin`
+  (default 5 px)** so rule 12 is satisfied by construction with a real gap. Generated
+  NetLabel/NetFlag placement reserves its own bbox inflated by `plan.label_clearance`
+  (default 5 px) against symbol bodies, fixed text, other labels and wires (`label_rect_ok`),
+  and later wires must avoid those reserved boxes. If a pin escape is blocked by its own
+  component's designator/value text, move that attribute with `updateAttribute` (or widen
+  `stub_dists`) rather than cutting through the text.
 - Pin bars: a wire of another net must not touch the pin's outward stub either; the pin
   tip itself is allowed only for its own net.
 
@@ -187,13 +196,18 @@ pre-existing baseline noise on this project; anything else is a real error.
    missing. `scripts/verify_netlist.py` does the comparison.
 2. **Geometry audit** — diagonals 0, body crossings 0, pin-bar hits 0, cross-net
    overlap 0, component overlaps `[]`.
-3. **Text-occlusion audit (rules 12 & 13)** — run `scripts/audit_text.py text_dump.json geom.json`.
+3. **Text-clearance audit (rules 12 & 13)** — run
+   `scripts/audit_text.py text_dump.json geom.json --clearance 5`.
    It re-checks every visible text box against every wire segment and every component body
-   (rule 12), and text boxes against each other (rule 13). Require **0 real violations** (only
-   the `inherent` pin-name/pin-number-inside-own-symbol cases may remain). If a designator or value text
+   (rule 12), and text boxes against each other (rule 13), enforcing the **minimum 5 px gap**
+   (not merely zero overlap). Require **0 wire-text / 0 body-text / 0 text-text violations**
+   (only the `inherent` pin-name/pin-number-inside-own-symbol cases may remain). The report
+   also separates `*_overlaps` (true overlap) from clearance-shortfall violations so you can
+   distinguish a visibly crossed label from a merely cramped one. If a designator or value text
    is misplaced rather than the wire, move it with
    `eda.sch_SourcePrimitiveComponent.updateAttribute({...ID, primitiveId, key, x, y})`
-   (key = `Designator` / `Name`, never rewrite the attribute table).
+   (key = `Designator` / `Name`, never rewrite the attribute table); for NetLabel/NetFlag use
+   `updateNetLabel` / `updateNetFlag` or re-place the flag on a same-net wire point.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -254,8 +268,14 @@ reversible only if you kept the snapshot.
   removed (each wire keeps its own NetLabel, and the net still has other flags nearby) —
   this avoids stacked/overlapping flag symbols. Rotating a NetFlag (`rotation: 90/180/270`)
   produces unreliable `getPrimitivesBBox` offsets; keep `rotation: 0`.
-- **Rule 13 audit scope**: `audit_text.py` now checks *all* visible text boxes pairwise
-  (including `NETLABEL` and `NETFLAG`) with a 1.5 px breathing gap, not just fixed text.
+- **Clearance beats zero-overlap**: the earlier 1.5 px breathing gap / 2 px text margin still
+  produced labels visually glued to wires and symbol outlines (76 wire-text pairs within 1.5 px
+  on the 35-component minimal sheet). Rules 12/13 now enforce a 5 px clear gap by default;
+  `--clearance` / `--text-gap` and `plan.text_margin` / `plan.label_clearance` must never be
+  set to 0. Enlarging component spacing and placing NetLabels outside pin-number strips is
+  usually required when tightening clearance.
+- **Rule 13 audit scope**: `audit_text.py` checks *all* visible text boxes pairwise
+  (including `NETLABEL` and `NETFLAG`) with the full `text_gap` (default 5 px), not just fixed text.
 - Attribute dedup: a NetLabel's text appears both as a `Name` attribute (value = net name,
   parent = Wire id) and as a NetLabel item; a NetFlag's designator appears both as a
   `Designator` attribute and a NetFlag item. `audit_text.py` keeps only one of each.
@@ -271,7 +291,7 @@ reversible only if you kept the snapshot.
 - `scripts/verify_netlist.py` — truth-vs-current netlist comparison.
 - `scripts/dump_text.js` — CLI JS to dump visible text boxes + NetLabel/NetFlag/Wire records
   with exact `getPrimitivesBBox` boxes (rule-12 input).
-- `scripts/audit_text.py` — rule-12 audit: wire/body/text occlusion report.
+- `scripts/audit_text.py` — rules 12/13 audit: wire/body/text occlusion + minimum-clearance report.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -279,16 +299,17 @@ reversible only if you kept the snapshot.
 
 ```
 lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
-python scripts/audit_text.py text_dump.json geom.json            # rule-12 baseline
+python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12/13 baseline
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
 ```
 
 `plan.json` keys: `grid`, `bounds`, `body_margin`, `stub_dists`, `bend_penalty`,
-`pwr` (net -> `Ground`/`Power`), `label`, `single`, `explicit`, plus rule-12 keys
+`pwr` (net -> `Ground`/`Power`), `label`, `single`, `explicit`, plus rules-12/13 keys
 `text_boxes` (list of `{kind, label, rect:[x1,y1,x2,y2]}` for fixed text, from
-`dump_text.js`) and `text_margin` (default 2). See the docstring of `route_schematic.py`.
+`dump_text.js`), `text_margin` (default 5) and `label_clearance` (default 5). See the
+docstring of `route_schematic.py`.
 Verified on the reference project: the router reproduces the
 hand-tuned v8 result exactly — 287 wires (222 stub + 57 link + 8 bus), 53 labels,
 65 flags, 0 failures; merged 346 segments, identical per-net segment sets; and the
