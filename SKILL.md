@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), cross-module signals via NetLabel, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), one continuous directly-wired signal loop per functional block with no same-name NetLabel islands, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers whose glyph AND name text keep 5 px from every component body, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\", \"同名标签孤岛\", \"回路直连\", \"接地符号遮挡\", \"符号本体间距\", \"单点接地\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 17 rules (condensed)
+## The 19 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -103,6 +103,30 @@ These are the acceptance criteria. Every routing decision must be justified agai
     marked `NC` with a free comment text (`sch_PrimitiveText.create(x, y, "NC", 0)`) placed
     with rule 12/13 clearance. `scripts/audit_connectivity.py` checks detached labels,
     orphan flags, dangling stubs, power net labels and floating pins.
+18. **Wire a functional loop end-to-end; never split it into same-name "NetLabel islands".**
+    Inside one functional block (delimited by its section comment / component grouping),
+    a signal net must be drawn as one continuous, directly wired path — e.g. `D_bridge DC+`
+    → `SW_HOOK` → `R_lim` → `RV_hook` in a manual off-hook loop. Two NetLabels carrying the
+    same non-power net name inside the same block are a **visual island** and a violation
+    whenever a clean orthogonal path exists between them (rules 1/3/4/12/13): delete the
+    labels and replace the stubs with one real wire, anchoring a single NetLabel on that wire.
+    NetLabel separation is reserved for **cross-module** signals (rule 5) and for power/ground
+    symbols placed near their consumers (rule 6) — do not force a long supply return wire just
+    to remove a ground symbol. `scripts/audit_islands.py` checks same-zone duplicate signal labels.
+19. **A power/ground symbol's glyph and its name text must keep 5 px from every component body;
+    never stack symbols on one part.** `getPrimitivesBBox()` on a `NetFlag` returns only its
+    name text (above the anchor), NOT the drawn power/ground glyph (below the anchor, typically
+    `[x-10, y, x+10, y+19]`, available as the `__<flagId>` entry in the raw CLI geometry dump).
+    Both the glyph and the name text are subject to rule 12's 5 px clearance against every symbol
+    body, pin mark and text box; a flag pressed against or overlapping a resistor/trim-pot body
+    is a violation even when its text bbox alone passes. Move the flag outward by extending the
+    stub (or rotating the flag) so the whole symbol clears the part by ≥5 px. When a component has
+    two same-net power/ground pins (e.g. a wiper-shorted trim pot), connect them with the shortest
+    legal pin escape and place **one flag per wire** at the wire's free endpoint — JLCEDA requires
+    each wire to carry its own NetLabel/NetFlag, and `addNetFlag` only names the wire when placed
+    at a **wire endpoint** (a mid-wire flag silently leaves the net as `$1Nxxxx`). Two flags for
+    the same part are acceptable only if both clear the body by ≥5 px and do not crowd each other.
+    `scripts/audit_islands.py` and `scripts/audit_text.py` (flag-graphic check) enforce this rule.
 
 ## Workflow
 
@@ -282,6 +306,15 @@ pre-existing baseline noise on this project; anything else is a real error.
     For two nearby devices on the same net (e.g. RJ11 jack + bridge rectifier), rotate/mirror
     one so the pins align and replace the two stubs with one straight wire, keeping the net
     name via a NetLabel anchored on that wire.
+3e. **Signal-island & flag-occlusion audit (rules 18 & 19)** — run
+    `scripts/audit_islands.py text_dump.json geom.json --clearance 5`.
+    Require `island_labels = 0`, `flag_body_clashes = 0` and `crowded_components = 0`.
+    For every same-zone duplicate signal label, replace the two labelled stubs with a single
+    direct wire (check that it does not cross another net — if the pin order forces a crossing,
+    rotate/mirror the component so the pins align before wiring). For every flag-graphic clash,
+    extend the stub outward and place the flag at the free endpoint, then delete the auto-created
+    power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
+    to `$1Nxxxx`.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -391,6 +424,22 @@ reversible only if you kept the snapshot.
   mirroring; `sch_SourcePrimitiveComponent.updateAttribute({..., primitiveId, key, x, y, rotation})`
   moves `Designator` / `Name` without touching their values. `sch_SourcePrimitiveWire` has
   `add` / `remove` only (no `update`): replace a wire to change its geometry.
+- **Rules 12/13 audit requires normalized geometry**: `audit_text.py` expects either
+  `{REF: {anchor, body, pins}}` or the raw CLI dump `{REF: {geom:[{bodyBBox}], pins}}`.
+  Passing a geometry file that lacks `body` / `bodyBBox` silently makes `bodies=0` and disables
+  the entire body-text check — a real regression that hid component-over-label collisions for
+  several rounds. Always check `bodies=<expected component count>` in the audit output.
+  Raw CLI dumps also include `__<flagId>` pseudo-entries: those are NetFlag *glyph bodies*,
+  not components; `audit_text.py` and `audit_islands.py` separate them automatically.
+- **Rule 16/19 `addNetFlag` endpoint rule**: a `NetFlag` placed at the **middle** of a wire
+  displays its symbol but does NOT rename the wire — all pins on that wire stay `$1Nxxxx` once
+  its NetLabel is removed. Always place the flag at a **wire endpoint** (extend the stub if
+  needed), then remove any auto-created power `NetLabel`. `addNetFlag` may create that label
+  asynchronously, so re-read `getElementsInRegion` in a later call before deleting it.
+- **Rule 18 planar pin order**: two adjacent pins of a bridge rectifier (`+` below `-`) that
+  both feed the right-hand load cannot both be wired rightward without a crossing. Rotate/mirror
+  the component (`sch_SourcePrimitiveComponent.update({..., rotation, mirror})`) so the pin order
+  matches the circuit flow before routing; mirror is horizontal, rotation steps are 0/90/180/270.
 - **Rule 13 audit scope**: `audit_text.py` checks *all* visible text boxes pairwise
   (including `NETLABEL` and `NETFLAG`) with the full `text_gap` (default 5 px), not just fixed text.
 - Attribute dedup: a NetLabel's text appears both as a `Name` attribute (value = net name,
@@ -415,6 +464,8 @@ reversible only if you kept the snapshot.
   (no NetLabel) and every flag must be anchored on a same-net wire.
 - `scripts/audit_connectivity.py` — rule 17 audit: NetLabel anchoring, orphan flags, dangling
   wire ends, power net labels and floating (NC) pins.
+- `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
+  islands) and NetFlag glyph/name occlusion or crowding of component bodies.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -426,6 +477,7 @@ python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12
 python scripts/audit_topology.py text_dump.json                       # rules 14/15 U-detour + jog audit
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
+python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}

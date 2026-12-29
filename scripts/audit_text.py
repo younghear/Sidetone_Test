@@ -32,6 +32,75 @@ def rect_of(bb):
     return (bb['minX'], bb['minY'], bb['maxX'], bb['maxY'])
 
 
+def _body_of(g):
+    body = g.get('body')
+    if not body and g.get('geom'):
+        bbs = [e.get('bodyBBox') for e in g['geom'] if isinstance(e, dict) and e.get('bodyBBox')]
+        if bbs:
+            body = (min(b['minX'] for b in bbs), min(b['minY'] for b in bbs),
+                    max(b['maxX'] for b in bbs), max(b['maxY'] for b in bbs))
+    return tuple(body) if body else None
+
+
+def normalize_geom(geom):
+    """Accept both normalized {REF:{body,pins}} and raw CLI dump {REF:{geom,pins}}.
+
+    Entries keyed '__<primitiveId>' in a raw CLI dump are NetFlag *glyph bodies*,
+    not components; they are stripped from the component body map and returned
+    separately by extract_flag_bodies() so rule 19 checks the real glyph box.
+    """
+    out = {}
+    for ref, g in geom.items():
+        if not isinstance(g, dict) or ref.startswith('__'):
+            continue
+        pins = g.get('pins', ()) or ()
+        if pins and isinstance(pins[0], dict):
+            pins = [(p['x'], p['y']) for p in pins if 'x' in p and 'y' in p]
+        elif pins and isinstance(pins[0], list):
+            pins = [(p[1], p[2]) for p in pins if len(p) >= 3]
+        out[ref] = {'primitiveId': g.get('primitiveId'), 'anchor': g.get('anchor'),
+                    'body': _body_of(g), 'pins': list(pins)}
+    return out
+
+
+def extract_flag_bodies(geom):
+    """Return {flagPrimitiveId: glyphBBox} from raw CLI '__<id>' entries."""
+    out = {}
+    for ref, g in geom.items():
+        if not isinstance(g, dict) or not ref.startswith('__'):
+            continue
+        bb = _body_of(g)
+        if bb:
+            out[ref[2:]] = bb
+    return out
+
+
+def flag_graphic_rect(it, flag_bodies=None):
+    """Symbol-body bbox of a NetFlag (below its anchor).
+
+    getPrimitivesBBox() returns only the flag's *name text* (above the anchor);
+    the drawn power/ground glyph extends below it (typically x±10, y..y+19).
+    Use the measured '__<flagId>' bodyBBox from the geometry dump when available.
+    """
+    fid = it.get('primitiveId')
+    if flag_bodies and fid in flag_bodies:
+        return flag_bodies[fid]
+    x, y = it.get('x'), it.get('y')
+    if x is None or y is None:
+        return None
+    rot = int(it.get('rotation') or 0) % 360
+    corners = [(-10.5, 0.0), (10.5, 0.0), (-10.5, 19.0), (10.5, 19.0)]
+    if rot == 90:
+        corners = [(-dy, dx) for dx, dy in corners]
+    elif rot == 180:
+        corners = [(-dx, -dy) for dx, dy in corners]
+    elif rot == 270:
+        corners = [(dy, -dx) for dx, dy in corners]
+    xs = [x + dx for dx, dy in corners]
+    ys = [y + dy for dx, dy in corners]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
 def rect_intersect(a, b, margin=0.0):
     """True when the gap between rects a and b is strictly less than `margin`."""
     return (a[0] < b[2] + margin and b[0] < a[2] + margin and
@@ -136,9 +205,17 @@ def fixed_text_boxes(texts):
 def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
     if text_gap is None:
         text_gap = clearance
+    flag_bodies = extract_flag_bodies(geom)
+    geom = normalize_geom(geom)
     texts = collect_texts(dump, geom)
     bodies = {r: tuple(g['body']) for r, g in geom.items() if g.get('body')}
     comp_pid = {r: g['primitiveId'] for r, g in geom.items() if g.get('primitiveId')}
+    flag_graphics = []
+    for it in dump.get('items', []):
+        if it.get('type') == 'NetFlag':
+            fr = flag_graphic_rect(it, flag_bodies)
+            if fr:
+                flag_graphics.append((it.get('primitiveId'), str(it.get('net')), fr))
     segs = []
     flag_pts = {}
     label_parent = {}
@@ -166,6 +243,7 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
         pin_pts_by_comp[str(cpid)] = pts
 
     wire_hits, body_hits, inherent, inherent_wire, text_hits = [], [], [], [], []
+    flag_body_hits = []
     for t in texts:
         r = t['rect']
         for a, b, net, wid in segs:
@@ -268,6 +346,26 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
                               'gap': rect_gap(a['rect'], b['rect']),
                               'overlap': rect_intersect(a['rect'], b['rect'], 0.0)})
 
+    # Rule 19: the NetFlag *glyph* (not just its name text) must keep `clearance`
+    # from every component body, other flag glyph and every text box.
+    for fid, fnet, fr in flag_graphics:
+        for ref, br in bodies.items():
+            if rect_intersect(fr, br, clearance):
+                flag_body_hits.append({'kind': 'NETFLAG_GRAPHIC_BODY', 'label': fnet,
+                                       'flag_id': fid, 'body_ref': ref,
+                                       'flag_rect': fr, 'body_rect': br,
+                                       'gap': rect_gap(fr, br),
+                                       'overlap': rect_intersect(fr, br, 0.0)})
+        for t in texts:
+            if t['owner'] == fid:
+                continue
+            if rect_intersect(fr, t['rect'], clearance):
+                flag_body_hits.append({'kind': 'NETFLAG_GRAPHIC_TEXT', 'label': fnet,
+                                       'flag_id': fid, 'body_ref': t['kind'] + ':' + t['label'],
+                                       'flag_rect': fr, 'body_rect': t['rect'],
+                                       'gap': rect_gap(fr, t['rect']),
+                                       'overlap': rect_intersect(fr, t['rect'], 0.0)})
+
     return {
         'summary': {
             'texts': len(texts), 'wires': len(segs), 'bodies': len(bodies),
@@ -275,6 +373,7 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
             'wire_text_violations': len(wire_hits),
             'body_text_violations': len(body_hits),
             'text_text_violations': len(text_hits),
+            'flag_graphic_violations': len(flag_body_hits),
             'wire_text_overlaps': sum(1 for h in wire_hits if h['overlap']),
             'body_text_overlaps': sum(1 for h in body_hits if h['overlap']),
             'text_text_overlaps': sum(1 for h in text_hits if h['overlap']),
@@ -286,6 +385,7 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
         'wire_hits': wire_hits,
         'body_hits': body_hits,
         'text_hits': text_hits,
+        'flag_graphic_hits': flag_body_hits,
         'inherent': inherent,
         'inherent_wire': inherent_wire,
         'fixed_text_boxes': fixed_text_boxes(texts),
@@ -312,9 +412,10 @@ def main():
     s = rep['summary']
     print("texts=%d wires=%d bodies=%d clearance=%.1f text_gap=%.1f"
           % (s['texts'], s['wires'], s['bodies'], s['clearance_px'], s['text_gap_px']))
-    print("VIOLATIONS: wire-text=%d body-text=%d text-text=%d (inherent pin body=%d, pin wire=%d)"
+    print("VIOLATIONS: wire-text=%d body-text=%d text-text=%d flag-graphic=%d (inherent pin body=%d, pin wire=%d)"
           % (s['wire_text_violations'], s['body_text_violations'],
-             s['text_text_violations'], s['inherent_pin_text_in_own_body'],
+             s['text_text_violations'], s['flag_graphic_violations'],
+             s['inherent_pin_text_in_own_body'],
              s['inherent_pin_text_vs_own_pin_wire']))
     print("  real overlaps: wire-text=%d body-text=%d text-text=%d"
           % (s['wire_text_overlaps'], s['body_text_overlaps'], s['text_text_overlaps']))
@@ -326,6 +427,8 @@ def main():
         print("  BODY", h['kind'], h['label'], "covered by", h['body_ref'], "gap=%.2f" % h['gap'])
     for h in rep['text_hits'][:10]:
         print("  TEXT", h['a'][:2], "vs", h['b'][:2], "gap=%.2f" % h['gap'])
+    for h in rep['flag_graphic_hits'][:10]:
+        print("  FLAG-GRAPHIC", h['kind'], h['label'], "vs", h['body_ref'], "gap=%.2f" % h['gap'])
     if a.out:
         json.dump(rep, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if a.text_boxes_out:

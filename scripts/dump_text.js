@@ -1,7 +1,7 @@
 // Dump visible text boxes + net labels/flags + wires for rule-12 checks.
 // Replace projectId / schematicName / pageName with the target page before running.
 const ID = {
-  projectId: "97b684511b807a00c1e964809bed86ba4d0a3bfb83170b9508c977c8a3b812c9",
+  projectId: "e2e3a704673ad20f6bcd4097541fe71a9d19f702532aacc0857aaa15fb5be5af",
   schematicName: "Schematic1",
   pageName: "P1",
 };

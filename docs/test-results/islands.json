@@ -1,0 +1,479 @@
+{
+ "summary": {
+  "sections": 4,
+  "signal_labels": 23,
+  "island_labels": 6,
+  "flag_body_clashes": 13,
+  "crowded_components": 7,
+  "clearance_px": 5.0,
+  "ok": false
+ },
+ "islands": [
+  {
+   "zone": "1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入）",
+   "net": "PWM_FILT1",
+   "labels": [
+    [
+     "97c20dbf1291e7f3",
+     925,
+     880
+    ],
+    [
+     "afc7a0ee67ecdf37",
+     955,
+     900
+    ]
+   ]
+  },
+  {
+   "zone": "1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入）",
+   "net": "U4A_INN",
+   "labels": [
+    [
+     "4265a2ae5e5b1497",
+     660,
+     925
+    ],
+    [
+     "7ed012c651991d2e",
+     620,
+     1045
+    ]
+   ]
+  },
+  {
+   "zone": "1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入）",
+   "net": "V_RX",
+   "labels": [
+    [
+     "19044c27f60f6b35",
+     750,
+     1100
+    ],
+    [
+     "6b6144ea814626a4",
+     670,
+     885
+    ],
+    [
+     "ffb113442851474b",
+     620,
+     885
+    ],
+    [
+     "f34d22116910a20d",
+     565,
+     960
+    ]
+   ]
+  },
+  {
+   "zone": "2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A）",
+   "net": "NODE_A",
+   "labels": [
+    [
+     "b90562858d4ce24c",
+     195,
+     1100
+    ],
+    [
+     "5f28cb934fe18c26",
+     395,
+     970
+    ],
+    [
+     "98d804cbbd365be2",
+     285,
+     970
+    ]
+   ]
+  },
+  {
+   "zone": "2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A）",
+   "net": "NODE_B",
+   "labels": [
+    [
+     "3a872ce0350a565a",
+     280,
+     1030
+    ],
+    [
+     "e4fc72f290b0db52",
+     325,
+     1010
+    ],
+    [
+     "a4de9f7b6fa059f0",
+     320,
+     995
+    ]
+   ]
+  },
+  {
+   "zone": "2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A）",
+   "net": "TX_AC",
+   "labels": [
+    [
+     "d31a3fc6036f8651",
+     235,
+     995
+    ],
+    [
+     "1db9b8221e978097",
+     170,
+     970
+    ]
+   ]
+  }
+ ],
+ "clashes": [
+  {
+   "flag": "4179766917cfbdb0",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "R_bal2",
+   "gap": 0.0,
+   "flag_rect": [
+    310,
+    785,
+    330,
+    804
+   ],
+   "body_rect": [
+    316,
+    800,
+    324,
+    820
+   ]
+  },
+  {
+   "flag": "4179766917cfbdb0",
+   "net": "AGND",
+   "part": "name",
+   "body_ref": "R_bal2",
+   "gap": 0.0,
+   "flag_rect": [
+    309.5,
+    794.5,
+    330.5,
+    804.5
+   ],
+   "body_rect": [
+    316,
+    800,
+    324,
+    820
+   ]
+  },
+  {
+   "flag": "8932c239ab09fc40",
+   "net": "AGND",
+   "part": "name",
+   "body_ref": "U7",
+   "gap": 4.5,
+   "flag_rect": [
+    1104.5,
+    489.5,
+    1125.5,
+    499.5
+   ],
+   "body_rect": [
+    1130,
+    450,
+    1220,
+    490
+   ]
+  },
+  {
+   "flag": "1afeece6f188019c",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "D4",
+   "gap": 4.5,
+   "flag_rect": [
+    235,
+    1060,
+    255,
+    1079
+   ],
+   "body_rect": [
+    214.5,
+    1050.5,
+    230.5,
+    1069.5
+   ]
+  },
+  {
+   "flag": "1afeece6f188019c",
+   "net": "AGND",
+   "part": "name",
+   "body_ref": "D4",
+   "gap": 4.0,
+   "flag_rect": [
+    234.5,
+    1040.5,
+    255.5,
+    1050.5
+   ],
+   "body_rect": [
+    214.5,
+    1050.5,
+    230.5,
+    1069.5
+   ]
+  },
+  {
+   "flag": "58cb5510b1def1a5",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "R_b2",
+   "gap": 0.0,
+   "flag_rect": [
+    90,
+    715,
+    110,
+    734
+   ],
+   "body_rect": [
+    96,
+    730,
+    104,
+    750
+   ]
+  },
+  {
+   "flag": "c35c53ad8c4ab7af",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "C_bal",
+   "gap": 0.5,
+   "flag_rect": [
+    380,
+    780,
+    400,
+    799
+   ],
+   "body_rect": [
+    381.5,
+    799.5,
+    398.5,
+    820.5
+   ]
+  },
+  {
+   "flag": "f42a29c82afbae57",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "C_b",
+   "gap": 0.5,
+   "flag_rect": [
+    160,
+    710,
+    180,
+    729
+   ],
+   "body_rect": [
+    161.5,
+    729.5,
+    178.5,
+    750.5
+   ]
+  },
+  {
+   "flag": "4917f819737817c9",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "C_tx1",
+   "gap": 0.5,
+   "flag_rect": [
+    960,
+    810,
+    980,
+    829
+   ],
+   "body_rect": [
+    961.5,
+    829.5,
+    978.5,
+    850.5
+   ]
+  },
+  {
+   "flag": "2cfc220dde655bb2",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "C_tx2",
+   "gap": 0.5,
+   "flag_rect": [
+    1110,
+    810,
+    1130,
+    829
+   ],
+   "body_rect": [
+    1111.5,
+    829.5,
+    1128.5,
+    850.5
+   ]
+  },
+  {
+   "flag": "6c9722fd5e8bb2ad",
+   "net": "AGND",
+   "part": "glyph",
+   "body_ref": "C_avdd",
+   "gap": 0.5,
+   "flag_rect": [
+    1310,
+    440,
+    1330,
+    459
+   ],
+   "body_rect": [
+    1311.5,
+    459.5,
+    1328.5,
+    480.5
+   ]
+  },
+  {
+   "flag": "a6d45b92a4780133",
+   "net": "DGND",
+   "part": "glyph",
+   "body_ref": "C_in",
+   "gap": 0.5,
+   "flag_rect": [
+    1060,
+    440,
+    1080,
+    459
+   ],
+   "body_rect": [
+    1061.5,
+    459.5,
+    1078.5,
+    480.5
+   ]
+  },
+  {
+   "flag": "9c1fbe0e2eb46095",
+   "net": "DGND",
+   "part": "glyph",
+   "body_ref": "C_5v",
+   "gap": 0.5,
+   "flag_rect": [
+    1000,
+    440,
+    1020,
+    459
+   ],
+   "body_rect": [
+    1001.5,
+    459.5,
+    1018.5,
+    480.5
+   ]
+  }
+ ],
+ "crowded": [
+  {
+   "body_ref": "C_5v",
+   "flags": [
+    [
+     "+5V_IN",
+     14.5
+    ],
+    [
+     "DGND",
+     0.5
+    ]
+   ]
+  },
+  {
+   "body_ref": "C_avdd",
+   "flags": [
+    [
+     "AGND",
+     0.5
+    ],
+    [
+     "3V3_AVDD",
+     14.5
+    ]
+   ]
+  },
+  {
+   "body_ref": "C_in",
+   "flags": [
+    [
+     "DGND",
+     0.5
+    ],
+    [
+     "+5V_IN",
+     14.5
+    ]
+   ]
+  },
+  {
+   "body_ref": "FB1",
+   "flags": [
+    [
+     "AGND",
+     7.6
+    ],
+    [
+     "DGND",
+     7.82
+    ]
+   ]
+  },
+  {
+   "body_ref": "J_MIC",
+   "flags": [
+    [
+     "DGND",
+     10.0
+    ],
+    [
+     "+5V_IN",
+     10.0
+    ]
+   ]
+  },
+  {
+   "body_ref": "T1",
+   "flags": [
+    [
+     "LINE_GND",
+     14.5
+    ],
+    [
+     "AGND",
+     14.5
+    ]
+   ]
+  },
+  {
+   "body_ref": "U7",
+   "flags": [
+    [
+     "3V3_AVDD",
+     5.0
+    ],
+    [
+     "AGND",
+     5.0
+    ],
+    [
+     "+5V_IN",
+     5.0
+    ],
+    [
+     "3V3_AVDD",
+     10.0
+    ]
+   ]
+  }
+ ]
+}

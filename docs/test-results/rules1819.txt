@@ -1,0 +1,88 @@
+=== audit_text (rules 12/13/19, geom_rules1819.json, clearance 5) ===
+texts=185 wires=107 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=13 body-text=14 text-text=0 flag-graphic=35 (inherent pin body=41, pin wire=53)
+  real overlaps: wire-text=2 body-text=7 text-text=0
+  by kind (wire): {'PIN_NUMBER': 10, 'PIN_NAME': 2, 'NETLABEL': 1}
+  by kind (body): {'DESIGNATOR': 1, 'VALUE': 2, 'NETLABEL': 8, 'NETFLAG': 3}
+  WIRE PIN_NUMBER 1 +5V_IN [[770, 910], [780, 910]] gap=4.87
+  WIRE PIN_NAME 2 MIC_MOD_OUT [[780, 900], [880, 900]] gap=0.00
+  WIRE PIN_NUMBER 2 MIC_MOD_OUT [[780, 900], [880, 900]] gap=1.00
+  WIRE PIN_NUMBER 2 +5V_IN [[770, 910], [780, 910]] gap=4.77
+  WIRE PIN_NAME 3 MIC_MOD_OUT [[780, 900], [880, 900]] gap=4.28
+  WIRE PIN_NUMBER 3 MIC_MOD_OUT [[780, 900], [880, 900]] gap=0.00
+  WIRE PIN_NUMBER 3 DGND [[770, 890], [780, 890]] gap=4.87
+  WIRE PIN_NUMBER 1 +5V_IN [[780, 1110], [800, 1110]] gap=4.87
+  WIRE PIN_NUMBER 2 V_RX [[750, 1100], [800, 1100]] gap=4.87
+  WIRE PIN_NUMBER 2 +5V_IN [[780, 1110], [800, 1110]] gap=4.77
+  BODY DESIGNATOR J1 covered by J1 gap=0.00
+  BODY VALUE ={Manufacturer Part} covered by J1 gap=2.00
+  BODY VALUE ={Value} covered by C_f1 gap=0.00
+  BODY NETLABEL U4A_INN covered by C_f1 gap=4.50
+  BODY NETLABEL TIP covered by J1 gap=0.00
+  BODY NETLABEL MIC_MOD_OUT covered by J_MIC gap=0.00
+  BODY NETFLAG AGND covered by R_bal2 gap=0.00
+  BODY NETFLAG AGND covered by U7 gap=4.50
+  BODY NETFLAG AGND covered by D4 gap=4.00
+  BODY NETLABEL CLAMP_MID covered by D3 gap=2.50
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT 3V3_AVDD vs PIN_NUMBER:1 gap=0.61
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT 3V3_AVDD vs PIN_NUMBER:2 gap=0.61
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT 3V3_AVDD vs PIN_NUMBER:3 gap=2.98
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT 3V3_AVDD vs NETFLAG:AGND gap=0.50
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT 3V3_AVDD vs PIN_NUMBER:4 gap=0.00
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT DGND vs PIN_NUMBER:1 gap=5.17
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT DGND vs PIN_NUMBER:2 gap=4.77
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT DGND vs PIN_NUMBER:3 gap=4.77
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_BODY AGND vs R_bal2 gap=0.00
+  FLAG-GRAPHIC NETFLAG_GRAPHIC_TEXT AGND vs PIN_NUMBER:1 gap=0.61
+
+=== audit_topology (rules 14/15) ===
+TOPOLOGY: wires=68 nets=24 length=3400.0 junctions=6 U_detours=0 jogs=0 saving=0.0
+
+=== audit_power_flags (rule 16) ===
+power_nets=5 netflags=31 netlabels=36 netlabel_violations=0 floating_flags=0 ok=True
+
+=== audit_connectivity (rule 17) ===
+SUMMARY {"wires": 68, "netlabels": 36, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
+FLOATING_PINS: ['J1-3', 'J1-4', 'T1-5', 'T1-6']
+RESULT PASS
+
+=== audit_islands (rules 18/19) ===
+sections=4 signal_nets=23 island_labels=6 flag_body_clashes=13 crowded_components=7
+  ISLAND 1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入） | PWM_FILT1 [('97c20dbf1291e7f3', 925, 880), ('afc7a0ee67ecdf37', 955, 900)]
+  ISLAND 1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入） | U4A_INN [('4265a2ae5e5b1497', 660, 925), ('7ed012c651991d2e', 620, 1045)]
+  ISLAND 1. 成品模块接口（J_MIC 输出→发送 / V_RX→J_SPK 输入） | V_RX [('19044c27f60f6b35', 750, 1100), ('6b6144ea814626a4', 670, 885), ('ffb113442851474b', 620, 885), ('f34d22116910a20d', 565, 960)]
+  ISLAND 2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A） | NODE_A [('b90562858d4ce24c', 195, 1100), ('5f28cb934fe18c26', 395, 970), ('98d804cbbd365be2', 285, 970)]
+  ISLAND 2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A） | NODE_B [('3a872ce0350a565a', 280, 1030), ('e4fc72f290b0db52', 325, 1010), ('a4de9f7b6fa059f0', 320, 995)]
+  ISLAND 2. 消侧音电桥与接收放大（620Ω 对称电桥 / 平衡网络 / U4A） | TX_AC [('d31a3fc6036f8651', 235, 995), ('1db9b8221e978097', 170, 970)]
+  OCCLUSION AGND glyph vs R_bal2 gap=0.00
+  OCCLUSION AGND name vs R_bal2 gap=0.00
+  OCCLUSION AGND name vs U7 gap=4.50
+  OCCLUSION AGND glyph vs D4 gap=4.50
+  OCCLUSION AGND name vs D4 gap=4.00
+  OCCLUSION AGND glyph vs R_b2 gap=0.00
+  OCCLUSION AGND glyph vs C_bal gap=0.50
+  OCCLUSION AGND glyph vs C_b gap=0.50
+  OCCLUSION AGND glyph vs C_tx1 gap=0.50
+  OCCLUSION AGND glyph vs C_tx2 gap=0.50
+  OCCLUSION AGND glyph vs C_avdd gap=0.50
+  OCCLUSION DGND glyph vs C_in gap=0.50
+  OCCLUSION DGND glyph vs C_5v gap=0.50
+  CROWDED C_5v [('+5V_IN', 14.5), ('DGND', 0.5)]
+  CROWDED C_avdd [('AGND', 0.5), ('3V3_AVDD', 14.5)]
+  CROWDED C_in [('DGND', 0.5), ('+5V_IN', 14.5)]
+  CROWDED FB1 [('AGND', 7.6), ('DGND', 7.82)]
+  CROWDED J_MIC [('DGND', 10.0), ('+5V_IN', 10.0)]
+  CROWDED T1 [('LINE_GND', 14.5), ('AGND', 14.5)]
+  CROWDED U7 [('3V3_AVDD', 5.0), ('AGND', 5.0), ('+5V_IN', 5.0), ('3V3_AVDD', 10.0)]
+RESULT FAIL
+
+=== tests/run_all.py ===
+PASS case1: clean=0/0/0, legacy 0-overlap but 21 clearance violations, injected crossing=22, injected 2px-near=1 (overlap=0)
+PASS case2: union preserved, 0 diagonals, 82 nets / 246 pins matched
+PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, diagonals=0, components=88, nets=82, pins=246
+PASS case4: rule 14 topology audit detects U detour, T branch saves 110.0 px (30.6%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
+PASS case5: rule 15 jog detection works; aligning the trunk removes the dog-leg and saves 5.0 px
+PASS case6: power/GND symbols only, all flags anchored
+PASS case7: all connectable pins wired, NetLabels anchored, NC pins explicit
+PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
+ALL 8 CASES PASSED
