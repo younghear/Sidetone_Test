@@ -1,5 +1,5 @@
-texts=187 wires=107 bodies=0 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=0, pin wire=24)
+texts=186 wires=107 bodies=0 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=0, pin wire=66)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}

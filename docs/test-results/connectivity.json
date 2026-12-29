@@ -1,0 +1,47 @@
+{
+  "summary": {
+    "wires": 69,
+    "netlabels": 37,
+    "netflags": 31,
+    "detached_labels": 0,
+    "orphan_flags": 0,
+    "dangling_stubs": 0,
+    "power_netlabels": 0,
+    "floating_pins": 4
+  },
+  "passed": true,
+  "detached": [],
+  "orphan_flags": [],
+  "dangling": [],
+  "power_labels": [],
+  "floating_pins": [
+    {
+      "pin": "J1-3",
+      "point": [
+        190,
+        480
+      ]
+    },
+    {
+      "pin": "J1-4",
+      "point": [
+        190,
+        490
+      ]
+    },
+    {
+      "pin": "T1-5",
+      "point": [
+        1180,
+        700
+      ]
+    },
+    {
+      "pin": "T1-6",
+      "point": [
+        1180,
+        730
+      ]
+    }
+  ]
+}

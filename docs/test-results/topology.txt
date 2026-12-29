@@ -1,1 +1,1 @@
-TOPOLOGY: wires=71 nets=23 length=2915.0 junctions=7 U_detours=0 jogs=0 saving=0.0
+TOPOLOGY: wires=69 nets=24 length=3195.0 junctions=6 U_detours=0 jogs=0 saving=0.0

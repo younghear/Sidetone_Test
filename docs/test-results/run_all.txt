@@ -13,20 +13,20 @@ VIOLATIONS: wire-text=0 body-text=0 text-text=0 (inherent pin body=19, pin wire=
   by kind (wire): {}
   by kind (body): {}
 texts=217 wires=95 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=88 body-text=24 text-text=46 (inherent pin body=38, pin wire=17)
+VIOLATIONS: wire-text=11 body-text=24 text-text=46 (inherent pin body=38, pin wire=94)
   real overlaps: wire-text=0 body-text=0 text-text=0
-  by kind (wire): {'DESIGNATOR': 1, 'VALUE': 2, 'NETLABEL': 85}
+  by kind (wire): {'DESIGNATOR': 1, 'VALUE': 2, 'NETLABEL': 8}
   by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
   WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 950], [510, 950]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[510, 950], [510, 930]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[460, 890], [395, 890]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 890], [395, 950]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 800], [360, 810]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 810], [360, 820]] gap=2.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 790], [360, 800]] gap=0.00
+  WIRE NETLABEL +5V_IN V_RX [[730, 920], [740, 920]] gap=0.00
+  WIRE NETLABEL +5V_IN MIC_MOD_OUT [[710, 720], [720, 720]] gap=0.00
+  WIRE NETLABEL DGND MIC_MOD_OUT [[710, 720], [720, 720]] gap=2.00
+  WIRE NETLABEL U4A_INN DGND [[730, 910], [740, 910]] gap=0.00
+  WIRE NETLABEL U4A_INN V_RX [[730, 920], [740, 920]] gap=2.00
+  WIRE NETLABEL BRIDGE_DC LINE_GND [[345, 335], [345, 360]] gap=0.00
+  WIRE NETLABEL RING TIP [[345, 410], [345, 420]] gap=0.00
   BODY VALUE ={Value} covered by C_iso gap=3.00
   BODY VALUE ={Value} covered by C1 gap=3.00
   BODY DESIGNATOR R_lim covered by R_lim gap=1.00
@@ -49,20 +49,20 @@ VIOLATIONS: wire-text=88 body-text=24 text-text=46 (inherent pin body=38, pin wi
   TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
 --- Case 1 negative A: injected wire crossing designator J1 ---
 texts=217 wires=96 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=89 body-text=24 text-text=46 (inherent pin body=38, pin wire=17)
+VIOLATIONS: wire-text=12 body-text=24 text-text=46 (inherent pin body=38, pin wire=94)
   real overlaps: wire-text=1 body-text=0 text-text=0
-  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETLABEL': 85}
+  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETLABEL': 8}
   by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
   WIRE DESIGNATOR J1 INJECTED_FAULT [[29.999999999999993, 369.0], [77.39306640625, 369.0]] gap=0.00
   WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 950], [510, 950]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[510, 950], [510, 930]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[460, 890], [395, 890]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 890], [395, 950]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 800], [360, 810]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 810], [360, 820]] gap=2.00
+  WIRE NETLABEL +5V_IN V_RX [[730, 920], [740, 920]] gap=0.00
+  WIRE NETLABEL +5V_IN MIC_MOD_OUT [[710, 720], [720, 720]] gap=0.00
+  WIRE NETLABEL DGND MIC_MOD_OUT [[710, 720], [720, 720]] gap=2.00
+  WIRE NETLABEL U4A_INN DGND [[730, 910], [740, 910]] gap=0.00
+  WIRE NETLABEL U4A_INN V_RX [[730, 920], [740, 920]] gap=2.00
+  WIRE NETLABEL BRIDGE_DC LINE_GND [[345, 335], [345, 360]] gap=0.00
   BODY VALUE ={Value} covered by C_iso gap=3.00
   BODY VALUE ={Value} covered by C1 gap=3.00
   BODY DESIGNATOR R_lim covered by R_lim gap=1.00
@@ -85,20 +85,20 @@ VIOLATIONS: wire-text=89 body-text=24 text-text=46 (inherent pin body=38, pin wi
   TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
 --- Case 1 negative B: injected wire 2 px from designator J1 (no overlap) ---
 texts=217 wires=96 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=89 body-text=24 text-text=46 (inherent pin body=38, pin wire=17)
+VIOLATIONS: wire-text=12 body-text=24 text-text=46 (inherent pin body=38, pin wire=94)
   real overlaps: wire-text=0 body-text=0 text-text=0
-  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETLABEL': 85}
+  by kind (wire): {'DESIGNATOR': 2, 'VALUE': 2, 'NETLABEL': 8}
   by kind (body): {'VALUE': 10, 'DESIGNATOR': 2, 'NETLABEL': 12}
   WIRE DESIGNATOR J1 INJECTED_NEAR [[29.999999999999993, 363.0], [77.39306640625, 363.0]] gap=2.00
   WIRE DESIGNATOR R3 U4A_INP [[395, 950], [510, 950]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[230, 1040], [290, 1040]] gap=2.00
   WIRE VALUE ={Manufacturer Part} CLAMP_MID [[290, 1040], [290, 1060]] gap=2.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 950], [510, 950]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[510, 950], [510, 930]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[460, 890], [395, 890]] gap=0.00
-  WIRE NETLABEL U4A_INP U4A_INP [[395, 890], [395, 950]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 800], [360, 810]] gap=0.00
-  WIRE NETLABEL BAL_MID BAL_MID [[360, 810], [360, 820]] gap=2.00
+  WIRE NETLABEL +5V_IN V_RX [[730, 920], [740, 920]] gap=0.00
+  WIRE NETLABEL +5V_IN MIC_MOD_OUT [[710, 720], [720, 720]] gap=0.00
+  WIRE NETLABEL DGND MIC_MOD_OUT [[710, 720], [720, 720]] gap=2.00
+  WIRE NETLABEL U4A_INN DGND [[730, 910], [740, 910]] gap=0.00
+  WIRE NETLABEL U4A_INN V_RX [[730, 920], [740, 920]] gap=2.00
+  WIRE NETLABEL BRIDGE_DC LINE_GND [[345, 335], [345, 360]] gap=0.00
   BODY VALUE ={Value} covered by C_iso gap=3.00
   BODY VALUE ={Value} covered by C1 gap=3.00
   BODY DESIGNATOR R_lim covered by R_lim gap=1.00
@@ -119,7 +119,7 @@ VIOLATIONS: wire-text=89 body-text=24 text-text=46 (inherent pin body=38, pin wi
   TEXT ('VALUE', '={Value}') vs ('NETLABEL', 'AGND') gap=2.04
   TEXT ('DESIGNATOR', 'C_avdd') vs ('VALUE', '={Value}') gap=2.00
   TEXT ('DESIGNATOR', 'C_5v') vs ('VALUE', '={Value}') gap=2.00
-PASS case1: clean=0/0/0, legacy 0-overlap but 88 clearance violations, injected crossing=89, injected 2px-near=1 (overlap=0)
+PASS case1: clean=0/0/0, legacy 0-overlap but 11 clearance violations, injected crossing=12, injected 2px-near=1 (overlap=0)
 ======================================================================
 TEST: case2_merge_verify.py
 nets 82 segments 398 union_equal True
@@ -162,4 +162,9 @@ positive: power_nets=5 netflags=31 netlabels=40 violations=0 floating=0
 negative: netlabel_violations=1 floating_flags=1
 PASS case6: power/GND symbols only, all flags anchored
 ======================================================================
-ALL 6 CASES PASSED
+TEST: case7_connectivity.py
+positive: {"wires": 69, "netlabels": 37, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
+negative: {"wires": 70, "netlabels": 39, "netflags": 32, "detached_labels": 2, "orphan_flags": 1, "dangling_stubs": 2, "power_netlabels": 1, "floating_pins": 4}
+PASS case7: all connectable pins wired, NetLabels anchored, NC pins explicit
+======================================================================
+ALL 7 CASES PASSED

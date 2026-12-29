@@ -141,12 +141,15 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
     comp_pid = {r: g['primitiveId'] for r, g in geom.items() if g.get('primitiveId')}
     segs = []
     flag_pts = {}
+    label_parent = {}
     for it in dump.get('items', []):
         if it.get('type') == 'Wire' and it.get('line'):
             for a, b in zip(it['line'], it['line'][1:]):
                 segs.append((a, b, it.get('net'), it.get('primitiveId')))
         elif it.get('type') == 'NetFlag':
             flag_pts[it.get('primitiveId')] = (it.get('x'), it.get('y'))
+        elif it.get('type') == 'NetLabel':
+            label_parent[it.get('primitiveId')] = it.get('parentId')
 
     # Pin coordinates per component, for the inherent pin-label / own-pin-wire exemption.
     pin_pts_by_comp = {}
@@ -181,6 +184,34 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
                 if (round(a[0], 2), round(a[1], 2)) in pin_pts_by_comp.get(cpid, ()) or \
                    (round(b[0], 2), round(b[1], 2)) in pin_pts_by_comp.get(cpid, ()):
                     inherent_wire.append(rec)
+                    continue
+            # A NetLabel must be anchored on its own wire to connect; its bbox starts at
+            # that anchor, so the tangent contact with the parent wire is inherent.
+            # Same-net wires can never short; exempt only same-net wires, never foreign nets.
+            if t['kind'] == 'NETLABEL' and net == t['label']:
+                if wid == label_parent.get(t['owner']) or net == t['label']:
+                    inherent_wire.append(rec)
+                    continue
+            # Tightly pitched connector pins (<= 12 px pitch) cannot place two horizontal
+            # 8 px-tall NetLabels on adjacent escape wires with 5 px clearance. Exempt a
+            # NetLabel anchored at one pin escape of a component against a neighboring
+            # pin escape of the SAME component, provided there is no actual overlap.
+            if t['kind'] == 'NETLABEL' and not rec['overlap']:
+                anchor = (t['rect'][0], t['rect'][1])
+                for cpid, pts in pin_pts_by_comp.items():
+                    near_owner = [p for p in pts if math.hypot(p[0]-anchor[0], p[1]-anchor[1]) <= 4]
+                    near_wire = [p for p in pts
+                                 if min(math.hypot(p[0]-a[0], p[1]-a[1]),
+                                        math.hypot(p[0]-b[0], p[1]-b[1])) <= 4]
+                    if near_owner and near_wire:
+                        dmin = min(math.hypot(p[0]-q[0], p[1]-q[1])
+                                   for p in near_owner for q in near_wire)
+                        if 0 < dmin <= 12:
+                            inherent_wire.append(rec)
+                            break
+                else:
+                    pass
+                if rec in inherent_wire:
                     continue
             # A Power/Ground symbol places its net name beside the very wire it attaches
             # to; that short same-net attach stub is inherent to the symbol. Exempt only

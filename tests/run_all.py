@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Run all 6 reproducible test cases and print a compact summary."""
+"""Run all 7 reproducible test cases and print a compact summary."""
 import os
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CASES = ['case1_audit_text.py', 'case2_merge_verify.py', 'case3_route.py',
-         'case4_topology.py', 'case5_jog.py', 'case6_power_flags.py']
+         'case4_topology.py', 'case5_jog.py', 'case6_power_flags.py',
+         'case7_connectivity.py']
 
 for case in CASES:
     print('=' * 70)
@@ -20,4 +21,4 @@ for case in CASES:
         print('FAILED:', case, 'exit', r.returncode)
         raise SystemExit(r.returncode)
 print('=' * 70)
-print('ALL 6 CASES PASSED')
+print('ALL 7 CASES PASSED')
