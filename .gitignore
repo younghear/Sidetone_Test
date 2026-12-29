@@ -4,3 +4,4 @@ tests/out/
 .workbuddy/
 .WorkBuddy/
 docs/video/*.miora
+docs/images/*.miora

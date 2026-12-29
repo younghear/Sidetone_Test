@@ -22,7 +22,8 @@ plan.json:
           {"kind": "DESIGNATOR", "label": "R1", "rect": [x1,y1,x2,y2]}
       ],
       "text_margin": 5,                         # min clearance (px) around fixed text boxes
-      "label_clearance": 5                      # min gap (px) around generated labels/flags
+      "label_clearance": 5,                     # min gap (px) around generated labels/flags
+      "tree_routing": true                      # rule 14: T-branch tree instead of star/U detours
     }
 
 Output route.json:
@@ -35,7 +36,9 @@ Rules encoded (see SKILL.md): every pin gets an escape stub first; power/ground 
 a power-flag symbol at the stub end; cross-module nets get a NetLabel; a module-internal
 net is routed with A* that refuses bodies, foreign pin bars, foreign escape rays,
 foreign-net occupancy and fixed text boxes (silkscreen/designator/value/comments, rule 12);
-all segments are axis-aligned.
+all segments are axis-aligned. With `tree_routing` (default true, rule 14), each new pin of a
+multi-pin net connects to the nearest point of the already-routed tree and the hit wire is split at
+that T point, minimizing connection points, bends and total length instead of star/U detours.
 """
 import argparse
 import collections
@@ -311,9 +314,19 @@ class Router(object):
         return None
 
     # ---------- A* ----------
-    def astar(self, src, dst, net, bend=None):
-        if src == dst:
-            return [src]
+    def astar(self, src, dst, net, bend=None, targets=None):
+        """Find an orthogonal path from src to dst, or (rule 14) to any tree point."""
+        if targets is None:
+            if src == dst:
+                return [src]
+            goals = {dst}
+        else:
+            goals = set(targets)
+            goals.discard(src)
+            if not goals:
+                return None
+            if src in goals:
+                return [src]
         if bend is None:
             bend = self.plan.get('bend_penalty', 0.9)
         xmin, xmax, ymin, ymax = self.BOUNDS
@@ -322,15 +335,18 @@ class Router(object):
         def nb(x, y):
             return xmin <= x <= xmax and ymin <= y <= ymax
 
+        def h(x, y):
+            return min(abs(x - gx) + abs(y - gy) for gx, gy in goals) / G
+
         start = (src[0], src[1], None)
         dist = {start: 0.0}
         prev = {}
-        pq = [(abs(dst[0] - src[0]) / G + abs(dst[1] - src[1]) / G, 0.0, src[0], src[1], None)]
+        pq = [(h(src[0], src[1]), 0.0, src[0], src[1], None)]
         DIRS = [(G, 0), (-G, 0), (0, G), (0, -G)]
         seen = set()
         while pq:
             f, g, x, y, d = heapq.heappop(pq)
-            if (x, y) == dst:
+            if (x, y) in goals:
                 path = [(x, y)]
                 while (x, y, d) in prev:
                     x, y, d = prev[(x, y, d)]
@@ -344,7 +360,7 @@ class Router(object):
                 nx, ny = x + dx, y + dy
                 if not nb(nx, ny):
                     continue
-                if (nx, ny) != dst:
+                if (nx, ny) not in goals:
                     if self.body_hit((x, y), (nx, ny)):
                         continue
                     if self.text_hit((x, y), (nx, ny)):
@@ -377,19 +393,11 @@ class Router(object):
                 if ng < dist.get(st, 1e18):
                     dist[st] = ng
                     prev[st] = (x, y, d)
-                    h = (abs(nx - dst[0]) + abs(ny - dst[1])) / G
-                    heapq.heappush(pq, (ng + h, ng, nx, ny, di))
+                    heapq.heappush(pq, (ng + h(nx, ny), ng, nx, ny, di))
         return None
 
-    def route(self, net, a, b):
-        p = self.astar(a, b, net)
-        if p is None:
-            for bd in (2.0, 4.0):
-                p = self.astar(a, b, net, bend=bd)
-                if p is not None:
-                    break
-        if p is None:
-            return False
+    @staticmethod
+    def simplify_path(p):
         cp = [p[0]]
         for i in range(1, len(p) - 1):
             x0, y0 = cp[-1]
@@ -401,8 +409,85 @@ class Router(object):
             cp.append((x1, y1))
         if len(p) > 1:
             cp.append(p[-1])
-        self.addwire(cp, net, 'link')
+        return cp
+
+    def route(self, net, a, b):
+        p = self.astar(a, b, net)
+        if p is None:
+            for bd in (2.0, 4.0):
+                p = self.astar(a, b, net, bend=bd)
+                if p is not None:
+                    break
+        if p is None:
+            return False
+        self.addwire(self.simplify_path(p), net, 'link')
         return True
+
+    # ---------- rule 14: T-branch tree routing (minimize connection points) ----------
+    def tree_points(self, net):
+        """Lattice points on already-laid same-net link/bus wires (T-branch anchors)."""
+        pts = set()
+        for w in self.wires:
+            if w['net'] != net or w['kind'] == 'stub':
+                continue
+            for a, b in zip(w['pts'], w['pts'][1:]):
+                for q in self.seg_pts(a, b):
+                    pts.add(q)
+        return pts
+
+    def split_wire_at(self, net, t):
+        """Split a same-net wire at an interior point so the renderer draws a T junction dot."""
+        for idx, w in enumerate(self.wires):
+            if w['net'] != net or w['kind'] == 'stub':
+                continue
+            pts = w['pts']
+            for i in range(len(pts) - 1):
+                a, b = pts[i], pts[i + 1]
+                if t == a or t == b:
+                    continue
+                if (a[0] == t[0] == b[0] and min(a[1], b[1]) < t[1] < max(a[1], b[1])) or \
+                   (a[1] == t[1] == b[1] and min(a[0], b[0]) < t[0] < max(a[0], b[0])):
+                    self.wires[idx:idx + 1] = [
+                        {'pts': pts[:i + 1] + [t], 'net': net, 'kind': w['kind']},
+                        {'pts': [t] + pts[i + 1:], 'net': net, 'kind': w['kind']}
+                    ]
+                    return True
+        return False
+
+    def route_tree(self, net, eps):
+        """Grow a rectilinear Steiner-like tree: each pin joins the nearest tree point
+        via a T-branch, avoiding parallel U-shaped detours (rule 14)."""
+        connected = [eps[0]]
+        remaining = list(eps[1:])
+        while remaining:
+            tree_pts = self.tree_points(net) | {e for _, e in connected}
+            best = None
+            for k, e in remaining:
+                d = min(abs(e[0] - p[0]) + abs(e[1] - p[1]) for p in tree_pts)
+                if best is None or d < best[0]:
+                    best = (d, k, e)
+            _, k, e = best
+            targets = tree_pts - {e}
+            p = self.astar(e, None, net, targets=targets)
+            if p is None:
+                for bd in (2.0, 4.0):
+                    p = self.astar(e, None, net, bend=bd, targets=targets)
+                    if p is not None:
+                        break
+            if p is None:
+                # Fallback: join the tree root directly (star branch) so a greedy
+                # T-point choice never loses a pin that the explicit corridor can reach.
+                root = connected[0][1]
+                if self.route(net, root, e):
+                    connected.append((k, e))
+                else:
+                    self.fail.append({'net': net, 'pin': list(k), 'error': 'route fail',
+                                      'a': e, 'b': root})
+            else:
+                self.split_wire_at(net, p[-1])
+                self.addwire(self.simplify_path(p), net, 'link')
+                connected.append((k, e))
+            remaining.remove((k, e))
 
     # ---------- main flow ----------
     def run(self):
@@ -471,11 +556,14 @@ class Router(object):
             eps = [(k, e) for k, e in eps if e]
             if len(eps) < 2:
                 continue
-            root = eps[0][1]
-            for k, e in eps[1:]:
-                if not self.route(n, root, e):
-                    self.fail.append({'net': n, 'pin': list(k), 'error': 'route fail',
-                                      'a': root, 'b': e})
+            if plan.get('tree_routing', True):
+                self.route_tree(n, eps)
+            else:
+                root = eps[0][1]
+                for k, e in eps[1:]:
+                    if not self.route(n, root, e):
+                        self.fail.append({'net': n, 'pin': list(k), 'error': 'route fail',
+                                          'a': root, 'b': e})
 
         return {'wires': self.wires, 'labels': self.labels,
                 'flags': self.flags, 'fail': self.fail}

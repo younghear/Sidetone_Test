@@ -21,10 +21,16 @@ import board_model  # noqa: E402
 
 
 def route(plan, out):
+    # Case 3 documents the classic star-routing A* corridor fallback; force it off
+    # so the baseline failure / explicit-corridor contrast stays reproducible.
+    p = json.load(open(plan, encoding='utf-8'))
+    p['tree_routing'] = False
+    star_plan = os.path.join(OUT, 'star_' + os.path.basename(plan))
+    json.dump(p, open(star_plan, 'w', encoding='utf-8'))
     r = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'route_schematic.py'),
                         os.path.join(FX, 'geom_v11.json'),
                         os.path.join(FX, 'nets_truth_v11.json'),
-                        plan, '-o', out],
+                        star_plan, '-o', out],
                        capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0, r.stderr
     return json.load(open(out, encoding='utf-8'))

@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 13 rules (condensed)
+## The 14 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -53,6 +53,15 @@ These are the acceptance criteria. Every routing decision must be justified agai
     NetLabel/NetFlag anchor, or the component — never by hiding text or shrinking the font. Pin
     name/number boxes belonging to the same library symbol are laid out by the symbol itself
     and are exempt from mutual overlap.
+14. **Minimize connection points and bends; prefer a T-junction over a U-shaped detour.**
+    For a net with 3 or more terminals, grow one trunk with T-branches (rectilinear
+    Steiner-like tree), not a star of parallel legs or a daisy-chained loop. A pattern where
+    two parallel legs of the same net are joined by a cap at one end while the outer leg
+    exits sideways (a U / loop detour) is **forbidden** — collapse it into a T-branch on the
+    trunk at the outer leg's exit level. Minimize total wire length, corner vertices and
+    junction dots simultaneously while preserving rules 1–13. A T-junction must split the
+    through-wire at the T point into separate wire objects so EDA renders a filled junction
+    dot; each resulting wire keeps the same net name (its own NetLabel/NetFlag).
 
 ## Workflow
 
@@ -208,6 +217,12 @@ pre-existing baseline noise on this project; anything else is a real error.
    `eda.sch_SourcePrimitiveComponent.updateAttribute({...ID, primitiveId, key, x, y})`
    (key = `Designator` / `Name`, never rewrite the attribute table); for NetLabel/NetFlag use
    `updateNetLabel` / `updateNetFlag` or re-place the flag on a same-net wire point.
+3b. **Topology audit (rule 14)** — run `scripts/audit_topology.py text_dump.json`.
+    Require `U_detours = 0`; if any U-shaped detour is reported, collapse it into a T-branch
+    at the reported `suggested_T` point (split the trunk wire there so the editor draws a
+    junction dot), keep every terminal/pin coordinate as an explicit vertex, and re-run the
+    netlist + text-clearance audits. `scripts/route_schematic.py` uses `tree_routing: true`
+    by default to grow T-branch trees instead of star/U detours.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -274,6 +289,14 @@ reversible only if you kept the snapshot.
   `--clearance` / `--text-gap` and `plan.text_margin` / `plan.label_clearance` must never be
   set to 0. Enlarging component spacing and placing NetLabels outside pin-number strips is
   usually required when tightening clearance.
+- **T-junction must be a real split**: a polyline that merely passes through a branch point
+  does NOT produce a junction dot in the renderer. Split the through-wire into two wire objects
+  at the T coordinate (3+ wire endpoints at one point), and give each wire its own NetLabel
+  with the same net name — otherwise endpoint connectivity will not carry the net name.
+- **Rule 14 vs label count**: collapsing a U detour into a T-branch may increase the number of
+  wire objects by 1 (3 wire objects meeting at a T point vs 2 chained polylines), hence one
+  extra NetLabel; that is the correct trade-off for fewer bends, shorter wires and fewer
+  connection points. Place the extra label with ≥5 px clearance.
 - **Rule 13 audit scope**: `audit_text.py` checks *all* visible text boxes pairwise
   (including `NETLABEL` and `NETFLAG`) with the full `text_gap` (default 5 px), not just fixed text.
 - Attribute dedup: a NetLabel's text appears both as a `Name` attribute (value = net name,
@@ -292,6 +315,7 @@ reversible only if you kept the snapshot.
 - `scripts/dump_text.js` — CLI JS to dump visible text boxes + NetLabel/NetFlag/Wire records
   with exact `getPrimitivesBBox` boxes (rule-12 input).
 - `scripts/audit_text.py` — rules 12/13 audit: wire/body/text occlusion + minimum-clearance report.
+- `scripts/audit_topology.py` — rule 14 audit: U-shaped detour detection + junction / length metrics.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -300,6 +324,7 @@ reversible only if you kept the snapshot.
 ```
 lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
 python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12/13 baseline
+python scripts/audit_topology.py text_dump.json                       # rule 14 U-detour audit
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
@@ -308,7 +333,9 @@ python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin
 `plan.json` keys: `grid`, `bounds`, `body_margin`, `stub_dists`, `bend_penalty`,
 `pwr` (net -> `Ground`/`Power`), `label`, `single`, `explicit`, plus rules-12/13 keys
 `text_boxes` (list of `{kind, label, rect:[x1,y1,x2,y2]}` for fixed text, from
-`dump_text.js`), `text_margin` (default 5) and `label_clearance` (default 5). See the
+`dump_text.js`), `text_margin` (default 5), `label_clearance` (default 5), and
+`tree_routing` (default true; T-branch tree routing for rule 14, set false only to
+reproduce the legacy star-routing baseline). See the
 docstring of `route_schematic.py`.
 Verified on the reference project: the router reproduces the
 hand-tuned v8 result exactly — 287 wires (222 stub + 57 link + 8 bus), 53 labels,

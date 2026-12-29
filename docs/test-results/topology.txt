@@ -1,0 +1,28 @@
+Rule 14 topology audit — Sidetone_Test / Schematic1 / P1
+=======================================================
+Command: python scripts/audit_topology.py text_dump.json
+
+BEFORE (U-shaped detours):
+  TOPOLOGY: wires=68 nets=23 length=3295.0 junctions=7 U_detours=2 saving=165.0
+    U_DETOUR NODE_B   cap_y=905 trunk_x=325 outer_x=355 far_y=1010 T=[325,1010] saving=105
+    U_DETOUR U4A_INN  cap_y=875 trunk_x=475 outer_x=555 far_y=935  T=[475,935]  saving=60
+
+AFTER (T-branch topology):
+  TOPOLOGY: wires=71 nets=23 length=3090.0 junctions=7 U_detours=0 saving=0.0
+  Total wire length: 3295.0 -> 3090.0 px (-205 px, -6.2%)
+  NODE_B:   360 -> 255 px (-105 px, -29.2%), T junction at (325,1010)
+  U4A_INN:  670 -> 570 px (-100 px, -14.9%), T junction at (620,925)
+  Wire objects +3 (split at T points so EDA renders real junction dots; each wire keeps its own NetLabel)
+
+Companion audits after the rewrite:
+  python scripts/audit_text.py text_dump.json geom.json --clearance 5
+    VIOLATIONS: wire-text=0 body-text=0 text-text=0 (real overlaps 0/0/0)
+  Pin-by-pin netlist: 23 nets / 82 pins, diff=0
+
+Reproducible test suite:
+  python tests/run_all.py  -> ALL 4 CASES PASSED
+  Case 4A: NODE_B U detour (360 px) -> T branch (255 px), U_detours 1 -> 0
+  Case 4B: default tree_routing vs legacy star on 88-component fixture:
+           star:  fail=0 wires=313 length=12980.0 junctions=25 U_detours=9
+           tree:  fail=0 wires=320 length=10290.0 junctions=23 U_detours=4
+           (-2690 px / -20.7%, -2 junctions, -5 U detours)

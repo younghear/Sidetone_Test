@@ -1,0 +1,185 @@
+{
+  "summary": {
+    "wire_objects": 71,
+    "nets": 23,
+    "total_length": 3090.0,
+    "junction_points": 7,
+    "u_detours": 0,
+    "potential_saving": 0
+  },
+  "detours": [],
+  "per_net": {
+    "U4A_INN": {
+      "junctions": [
+        [
+          620.0,
+          925.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 570.0,
+      "wire_objects": 4
+    },
+    "NODE_B": {
+      "junctions": [
+        [
+          325.0,
+          1010.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 255.0,
+      "wire_objects": 3
+    },
+    "CLAMP_MID": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 100.0,
+      "wire_objects": 1
+    },
+    "T1_PRIM": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 110.0,
+      "wire_objects": 1
+    },
+    "PWM_FILT1": {
+      "junctions": [
+        [
+          925.0,
+          900.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 195.0,
+      "wire_objects": 2
+    },
+    "MIC_MOD_OUT": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 240.0,
+      "wire_objects": 1
+    },
+    "U4A_INP": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 110.0,
+      "wire_objects": 1
+    },
+    "V_REF": {
+      "junctions": [
+        [
+          100.0,
+          765.0
+        ],
+        [
+          100.0,
+          785.0
+        ]
+      ],
+      "junction_count": 2,
+      "length": 620.0,
+      "wire_objects": 3
+    },
+    "BAL_MID": {
+      "junctions": [
+        [
+          320.0,
+          835.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 105.0,
+      "wire_objects": 2
+    },
+    "TX_AC": {
+      "junctions": [
+        [
+          235.0,
+          970.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 185.0,
+      "wire_objects": 2
+    },
+    "HOOK_POT": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 105.0,
+      "wire_objects": 1
+    },
+    "HOOK_SW_OUT": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 90.0,
+      "wire_objects": 1
+    },
+    "3V3_AVDD": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 30.0,
+      "wire_objects": 5
+    },
+    "+5V_IN": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 45.0,
+      "wire_objects": 5
+    },
+    "LINE_GND": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 50.0,
+      "wire_objects": 4
+    },
+    "DGND": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 65.0,
+      "wire_objects": 5
+    },
+    "AGND": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 100.0,
+      "wire_objects": 12
+    },
+    "V_RX": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 20.0,
+      "wire_objects": 4
+    },
+    "TX_ANA": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 15.0,
+      "wire_objects": 3
+    },
+    "TIP": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 25.0,
+      "wire_objects": 2
+    },
+    "RING": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 20.0,
+      "wire_objects": 2
+    },
+    "NODE_A": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 20.0,
+      "wire_objects": 4
+    },
+    "BRIDGE_DC": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 15.0,
+      "wire_objects": 3
+    }
+  }
+}
