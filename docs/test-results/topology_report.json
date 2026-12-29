@@ -2,13 +2,59 @@
   "summary": {
     "wire_objects": 71,
     "nets": 23,
-    "total_length": 3090.0,
+    "total_length": 3055.0,
     "junction_points": 7,
     "u_detours": 0,
+    "jogs": 0,
     "potential_saving": 0
   },
   "detours": [],
+  "jogs": [],
   "per_net": {
+    "LINE_GND": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 45.0,
+      "wire_objects": 4
+    },
+    "HOOK_POT": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 100.0,
+      "wire_objects": 1
+    },
+    "U4A_INP": {
+      "junctions": [],
+      "junction_count": 0,
+      "length": 95.0,
+      "wire_objects": 1
+    },
+    "V_REF": {
+      "junctions": [
+        [
+          100.0,
+          765.0
+        ],
+        [
+          100.0,
+          785.0
+        ]
+      ],
+      "junction_count": 2,
+      "length": 615.0,
+      "wire_objects": 3
+    },
+    "NODE_B": {
+      "junctions": [
+        [
+          320.0,
+          1010.0
+        ]
+      ],
+      "junction_count": 1,
+      "length": 250.0,
+      "wire_objects": 3
+    },
     "U4A_INN": {
       "junctions": [
         [
@@ -19,17 +65,6 @@
       "junction_count": 1,
       "length": 570.0,
       "wire_objects": 4
-    },
-    "NODE_B": {
-      "junctions": [
-        [
-          325.0,
-          1010.0
-        ]
-      ],
-      "junction_count": 1,
-      "length": 255.0,
-      "wire_objects": 3
     },
     "CLAMP_MID": {
       "junctions": [],
@@ -60,27 +95,6 @@
       "length": 240.0,
       "wire_objects": 1
     },
-    "U4A_INP": {
-      "junctions": [],
-      "junction_count": 0,
-      "length": 110.0,
-      "wire_objects": 1
-    },
-    "V_REF": {
-      "junctions": [
-        [
-          100.0,
-          765.0
-        ],
-        [
-          100.0,
-          785.0
-        ]
-      ],
-      "junction_count": 2,
-      "length": 620.0,
-      "wire_objects": 3
-    },
     "BAL_MID": {
       "junctions": [
         [
@@ -103,12 +117,6 @@
       "length": 185.0,
       "wire_objects": 2
     },
-    "HOOK_POT": {
-      "junctions": [],
-      "junction_count": 0,
-      "length": 105.0,
-      "wire_objects": 1
-    },
     "HOOK_SW_OUT": {
       "junctions": [],
       "junction_count": 0,
@@ -126,12 +134,6 @@
       "junction_count": 0,
       "length": 45.0,
       "wire_objects": 5
-    },
-    "LINE_GND": {
-      "junctions": [],
-      "junction_count": 0,
-      "length": 50.0,
-      "wire_objects": 4
     },
     "DGND": {
       "junctions": [],

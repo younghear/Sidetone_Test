@@ -1,14 +1,22 @@
 # -*- coding: utf-8 -*-
-"""Rule 14 topology audit: minimize connection points / bends, prefer T-junctions.
+"""Rules 14 & 15 topology audit: prefer T-junctions, forbid unnecessary small jogs.
 
 Usage:
-    python audit_topology.py text_dump.json [--max-sep 90] [--min-overlap 30] [-o report.json]
+    python audit_topology.py text_dump.json [--max-sep 90] [--min-overlap 30]
+                           [--max-jog 15] [-o report.json]
 
-Detects U-shaped detours: two parallel legs of the same net joined by a cap at one
-end, where the outer leg's far end exits sideways.  Such a pattern should be
-collapsed into a single trunk with a T-branch (fewer bends, fewer connection
-points, shorter total wire length).  Also reports per-net wire objects, corner
-vertices (bends), junction points (degree >= 3), and total wire length.
+Detects:
+- U-shaped detours (rule 14): two parallel legs of the same net joined by a cap at
+  one end, where the outer leg's far end exits sideways.  Collapse into a single
+  trunk with a T-branch (fewer bends / connection points, shorter wire length).
+- Small jogs (rule 15): a short straight segment (<= max_jog, default 15 px) whose
+  two ends both meet perpendicular same-net segments, i.e. a tiny stair-step in
+  an otherwise straight run.  Fix by translating the component or aligning the
+  trunk coordinate so that the pin lies directly on the trunk (straight line),
+  rather than accepting a 5 px dog-leg.
+
+Also reports per-net wire objects, junction points (degree >= 3), and total wire
+length.  Both `u_detours` and `jogs` must be 0 for a clean sheet.
 """
 import argparse
 import collections
@@ -192,11 +200,49 @@ def find_u_detours(wires, max_sep=90.0, min_overlap=30.0):
     return uniq
 
 
-def audit(dump, max_sep=90.0, min_overlap=30.0):
+def find_jogs(runs, max_jog=15.0, min_side=20.0):
+    """Rule 15: tiny stair-step segment between two perpendicular same-net runs.
+
+    A short segment (<= max_jog px) whose both ends meet a perpendicular same-net
+    run and at least one side is >= min_side px is an unnecessary dog-leg.  It can
+    usually be eliminated by translating a component or aligning the trunk so the
+    pin lies directly on the trunk (one straight line) — no jog, one fewer bend.
+    """
+    jogs = []
+    for net, dirs in sorted(runs.items()):
+        for short_ori, long_ori in (('H', 'V'), ('V', 'H')):
+            for coord, lo, hi in dirs.get(short_ori, []):
+                span = hi - lo
+                if span < EPS or span > max_jog:
+                    continue
+
+                def touching(end):
+                    best = 0.0
+                    for lc, llo, lhi in dirs.get(long_ori, []):
+                        if abs(lc - end) < EPS and \
+                           (abs(llo - coord) < EPS or abs(lhi - coord) < EPS):
+                            best = max(best, lhi - llo)
+                    return best
+
+                l1, l2 = touching(lo), touching(hi)
+                if l1 > EPS and l2 > EPS and max(l1, l2) >= min_side:
+                    jogs.append({
+                        'net': net, 'pattern': 'small_jog',
+                        'orientation': short_ori, 'coord': coord,
+                        'span': [lo, hi], 'length': round(span, 1),
+                        'side_lengths': [round(l1, 1), round(l2, 1)],
+                        'suggestion': 'translate component or align trunk to make a straight connection',
+                    })
+    return jogs
+
+
+def audit(dump, max_sep=90.0, min_overlap=30.0, max_jog=15.0):
     wires, d = load_wires(dump)
     segs = split_segments(unit_segments(wires))
     stats = graph_stats(segs)
+    runs = maximal_runs(segs)
     detours = find_u_detours(wires, max_sep, min_overlap)
+    jogs = find_jogs(runs, max_jog)
     by_wire = collections.Counter(w['net'] for w in wires)
     for n, st in stats.items():
         st['wire_objects'] = by_wire[n]
@@ -209,9 +255,11 @@ def audit(dump, max_sep=90.0, min_overlap=30.0):
             'total_length': total_len,
             'junction_points': total_junc,
             'u_detours': len(detours),
+            'jogs': len(jogs),
             'potential_saving': round(sum(d['saving'] for d in detours), 1),
         },
         'detours': sorted(detours, key=lambda x: -x['saving']),
+        'jogs': sorted(jogs, key=lambda x: -(x['side_lengths'][0] + x['side_lengths'][1])),
         'per_net': stats,
     }
     return rep
@@ -222,23 +270,28 @@ def main():
     ap.add_argument('text_dump')
     ap.add_argument('--max-sep', type=float, default=90.0)
     ap.add_argument('--min-overlap', type=float, default=30.0)
+    ap.add_argument('--max-jog', type=float, default=15.0)
     ap.add_argument('-o', '--output')
     args = ap.parse_args()
     dump = json.load(open(args.text_dump, encoding='utf-8'))
-    rep = audit(dump, args.max_sep, args.min_overlap)
+    rep = audit(dump, args.max_sep, args.min_overlap, args.max_jog)
     s = rep['summary']
-    print('TOPOLOGY: wires=%d nets=%d length=%.1f junctions=%d U_detours=%d saving=%.1f'
+    print('TOPOLOGY: wires=%d nets=%d length=%.1f junctions=%d U_detours=%d '
+          'jogs=%d saving=%.1f'
           % (s['wire_objects'], s['nets'], s['total_length'], s['junction_points'],
-             s['u_detours'], s['potential_saving']))
+             s['u_detours'], s['jogs'], s['potential_saving']))
     for d in rep['detours']:
         print('  U_DETOUR %-18s cap_y=%.1f trunk_x=%.1f outer_x=%.1f far_y=%.1f '
               'T=%s saving=%.1f'
               % (d['net'], d['cap_y'], d['trunk_x'], d['outer_x'], d['far_y'],
                  d['suggested_T'], d['saving']))
+    for j in rep['jogs']:
+        print('  SMALL_JOG %-18s %s coord=%.1f span=%s sides=%s'
+              % (j['net'], j['orientation'], j['coord'], j['span'], j['side_lengths']))
     if args.output:
         with open(args.output, 'w', encoding='utf-8') as f:
             json.dump(rep, f, ensure_ascii=False, indent=2)
-    return 1 if rep['detours'] else 0
+    return 1 if (rep['detours'] or rep['jogs']) else 0
 
 
 if __name__ == '__main__':

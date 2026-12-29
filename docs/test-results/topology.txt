@@ -1,28 +1,36 @@
-Rule 14 topology audit — Sidetone_Test / Schematic1 / P1
-=======================================================
-Command: python scripts/audit_topology.py text_dump.json
+规则 14/15 拓扑与直线连接验收
+============================================================
 
-BEFORE (U-shaped detours):
-  TOPOLOGY: wires=68 nets=23 length=3295.0 junctions=7 U_detours=2 saving=165.0
-    U_DETOUR NODE_B   cap_y=905 trunk_x=325 outer_x=355 far_y=1010 T=[325,1010] saving=105
-    U_DETOUR U4A_INN  cap_y=875 trunk_x=475 outer_x=555 far_y=935  T=[475,935]  saving=60
+目标：多引脚网络采用「主干 + T 分支」树形拓扑，禁止 U 形绕线，禁止无必要的小弯
+      （≤15 px 且两端接同网垂直段的短台阶）；优先平移元件或对齐主干成直线。
 
-AFTER (T-branch topology):
-  TOPOLOGY: wires=71 nets=23 length=3090.0 junctions=7 U_detours=0 saving=0.0
-  Total wire length: 3295.0 -> 3090.0 px (-205 px, -6.2%)
-  NODE_B:   360 -> 255 px (-105 px, -29.2%), T junction at (325,1010)
-  U4A_INN:  670 -> 570 px (-100 px, -14.9%), T junction at (620,925)
-  Wire objects +3 (split at T points so EDA renders real junction dots; each wire keeps its own NetLabel)
+实测工程：Sidetone_Test / Schematic1 / P1（35 元件 / 23 网 / 82 引脚）
 
-Companion audits after the rewrite:
-  python scripts/audit_text.py text_dump.json geom.json --clearance 5
-    VIOLATIONS: wire-text=0 body-text=0 text-text=0 (real overlaps 0/0/0)
-  Pin-by-pin netlist: 23 nets / 82 pins, diff=0
+规则 14 修复（U 形绕线 → T 形连接）：
+  NODE_B   U 形 360 px -> T 形 255 px（-29.2%），T 点 (325,1010)
+  U4A_INN  U 形 670 px -> T 形 570 px（-14.9%），T 点 (620,925)
+  全图总长 3295 -> 3090 px，U_detours = 0
+  对照图：docs/images/nodeb_before.png / nodeb_after_tbranch.png
 
-Reproducible test suite:
-  python tests/run_all.py  -> ALL 4 CASES PASSED
-  Case 4A: NODE_B U detour (360 px) -> T branch (255 px), U_detours 1 -> 0
-  Case 4B: default tree_routing vs legacy star on 88-component fixture:
-           star:  fail=0 wires=313 length=12980.0 junctions=25 U_detours=9
-           tree:  fail=0 wires=320 length=10290.0 junctions=23 U_detours=4
-           (-2690 px / -20.7%, -2 junctions, -5 U detours)
+规则 15 修复（5 px 小弯 → 直线）：
+  audit_topology.py --max-jog 15 检出 4 处 SMALL_JOG：
+    1) NODE_B   H y=905 span=[320,325] sides=[5,125]  主干 x 325 -> 320，与 R_bal1-1 引脚共线
+    2) V_REF    H y=875 span=[420,430] sides=[5,130]  R4 +15 px x，主干 x 430 -> 435
+    3) U4A_INP  H y=925 span=[420,435] sides=[5,45]   R4 +15 px x，主干 x 435 直线接入
+    4) HOOK_POT V x=615 span=[325,330] sides=[95,5]  RV_hook +5 px y，两引脚同高
+  元件平移：sch_SourcePrimitiveComponent.update（R4=(435,900)、RV_hook=(730,335)），
+            同步平移 Designator/Name 属性（updateAttribute）并重写受影响导线
+  修复后：wires=71 nets=23 length=3055.0 junctions=7 U_detours=0 jogs=0
+  对照图：docs/images/nodeb_after_tbranch.png / nodeb_after_nojog.png
+
+5 px 文字间距复验（audit_text.py --clearance 5）：
+  texts=190 wires=112 bodies=35 -> wire-text=0 body-text=0 text-text=0
+  real overlaps: 0/0/0
+
+电气等价：
+  truth nets=23 pins=82 / now nets=23 pins=82 / pin-by-pin diff=0
+
+测试：
+  python tests/run_all.py -> ALL 5 CASES PASSED
+  Case 4：rule 14 U 形绕线检测与树形布线对比
+  Case 5：rule 15 5 px 小弯检测、CLI 退出码与直线对齐后 jogs=0

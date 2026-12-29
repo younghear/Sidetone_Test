@@ -143,10 +143,17 @@ PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, di
 TEST: case4_topology.py
 --- Case 4A: U detour vs T branch on the NODE_B topology ---
 U detour: wires=2 length=360.0 junctions=1 U_detours=1
-T branch : wires=3 length=255.0 junctions=1 U_detours=0
+T branch : wires=3 length=250.0 junctions=1 U_detours=0
 --- Case 4B: default tree_routing vs legacy star on real fixture ---
 star: fail=0 wires=313 length=12980.0 junctions=25 U_detours=9
 tree: fail=0 wires=320 length=10290.0 junctions=23 U_detours=4
-PASS case4: rule 14 topology audit detects U detour, T branch saves 105.0 px (29.2%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
+PASS case4: rule 14 topology audit detects U detour, T branch saves 110.0 px (30.6%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
 ======================================================================
-ALL 4 CASES PASSED
+TEST: case5_jog.py
+--- Case 5A: 5 px NODE_B dog-leg vs aligned straight trunk ---
+jog      : length=255.0 U_detours=0 jogs=1
+straight : length=250.0 U_detours=0 jogs=0
+--- Case 5B: CLI exit code is non-zero on jog, zero when clean ---
+PASS case5: rule 15 jog detection works; aligning the trunk removes the dog-leg and saves 5.0 px
+======================================================================
+ALL 5 CASES PASSED

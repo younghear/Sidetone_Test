@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, cross-module signals via NetLabel, power/GND via power-flag symbols, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 14 rules (condensed)
+## The 15 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -62,6 +62,16 @@ These are the acceptance criteria. Every routing decision must be justified agai
     junction dots simultaneously while preserving rules 1–13. A T-junction must split the
     through-wire at the T point into separate wire objects so EDA renders a filled junction
     dot; each resulting wire keeps the same net name (its own NetLabel/NetFlag).
+15. **No unnecessary small jogs; align pins and trunks into straight lines.** A short
+    stair-step segment (≤ `max_jog` = 15 px, typically 5 px) whose two ends both connect to
+    perpendicular same-net runs is forbidden — e.g. a vertical trunk dropping down and
+    dog-legging 5 px sideways to reach a resistor pin. Prefer **translating the component**
+    (`eda.sch_SourcePrimitiveComponent.update({...ID, primitiveId, x, y})`, then move its
+    `Designator`/`Name` attributes and any attached wires by the same delta) or **aligning
+    the trunk coordinate** to the pin column/row so the connection is one straight segment.
+    Never leave a 5 px dog-leg just because it is electrically correct; small component
+    repositioning is explicitly allowed (rules 1–13 still apply). `audit_topology.py`
+    reports `jogs` and both `u_detours` and `jogs` must be 0.
 
 ## Workflow
 
@@ -217,12 +227,15 @@ pre-existing baseline noise on this project; anything else is a real error.
    `eda.sch_SourcePrimitiveComponent.updateAttribute({...ID, primitiveId, key, x, y})`
    (key = `Designator` / `Name`, never rewrite the attribute table); for NetLabel/NetFlag use
    `updateNetLabel` / `updateNetFlag` or re-place the flag on a same-net wire point.
-3b. **Topology audit (rule 14)** — run `scripts/audit_topology.py text_dump.json`.
-    Require `U_detours = 0`; if any U-shaped detour is reported, collapse it into a T-branch
+3b. **Topology audit (rules 14 & 15)** — run `scripts/audit_topology.py text_dump.json`.
+    Require `U_detours = 0` **and** `jogs = 0`. For each U detour, collapse it into a T-branch
     at the reported `suggested_T` point (split the trunk wire there so the editor draws a
-    junction dot), keep every terminal/pin coordinate as an explicit vertex, and re-run the
-    netlist + text-clearance audits. `scripts/route_schematic.py` uses `tree_routing: true`
-    by default to grow T-branch trees instead of star/U detours.
+    junction dot), keep every terminal/pin coordinate as an explicit vertex. For each
+    `SMALL_JOG` (short stair-step span + its two perpendicular side lengths), either shift the
+    trunk coordinate onto the pin row/column or translate the component (`update`) plus its
+    attributes and attached wires by the same delta so the short segment disappears — then
+    re-run the netlist + text-clearance audits. `scripts/route_schematic.py` uses
+    `tree_routing: true` by default to grow T-branch trees instead of star/U detours.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -297,6 +310,12 @@ reversible only if you kept the snapshot.
   wire objects by 1 (3 wire objects meeting at a T point vs 2 chained polylines), hence one
   extra NetLabel; that is the correct trade-off for fewer bends, shorter wires and fewer
   connection points. Place the extra label with ≥5 px clearance.
+- **Rule 15: translate the whole component, not just the wire**: `sch_SourcePrimitiveComponent.update`
+  moves the symbol body and pins, but its `Designator`/`Name` attribute positions and the
+  attached wire endpoints stay behind unless updated explicitly. Move the attributes by the
+  same `(dx, dy)` with `updateAttribute`, and rewrite every wire touching a moved pin; then
+  re-check 5 px clearance and the truth netlist. Aligning the trunk coordinate instead of
+  moving a component is often less invasive when the trunk has no other pin constraints.
 - **Rule 13 audit scope**: `audit_text.py` checks *all* visible text boxes pairwise
   (including `NETLABEL` and `NETFLAG`) with the full `text_gap` (default 5 px), not just fixed text.
 - Attribute dedup: a NetLabel's text appears both as a `Name` attribute (value = net name,
@@ -315,7 +334,8 @@ reversible only if you kept the snapshot.
 - `scripts/dump_text.js` — CLI JS to dump visible text boxes + NetLabel/NetFlag/Wire records
   with exact `getPrimitivesBBox` boxes (rule-12 input).
 - `scripts/audit_text.py` — rules 12/13 audit: wire/body/text occlusion + minimum-clearance report.
-- `scripts/audit_topology.py` — rule 14 audit: U-shaped detour detection + junction / length metrics.
+- `scripts/audit_topology.py` — rules 14/15 audit: U-shaped detour + small-jog detection,
+  junction / length metrics.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -324,7 +344,7 @@ reversible only if you kept the snapshot.
 ```
 lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
 python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12/13 baseline
-python scripts/audit_topology.py text_dump.json                       # rule 14 U-detour audit
+python scripts/audit_topology.py text_dump.json                       # rules 14/15 U-detour + jog audit
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
