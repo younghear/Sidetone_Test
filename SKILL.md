@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 23 rules (condensed)
+## The 24 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -189,6 +189,24 @@ These are the acceptance criteria. Every routing decision must be justified agai
     `pin_escape_cross > 0` and `near_endpoints > 0`, and prints `nearest_anchor` for every
     remaining structural `crossings_review` entry (rule 4 / rule 23). Only after this
     repositioning search may a crossing be documented and retained.
+
+24. **Swap whole opposite-net branches before accepting a crossing (branch-pair
+    reconstruction).** When a horizontal trunk and a vertical branch intersect, first
+    check whether the parts above and below the trunk belong to *opposite* nets whose
+    roles can be exchanged. Do not nudge a single component or add a detour: move each
+    branch as a whole unit — its resistor/diode/header, its `Designator`/`Name`
+    attributes, its power/ground flags and its attached wires — to the opposite side,
+    then move that net's companion parts to the same side so every component of a net
+    lies on one side of its trunk. The test is whether `crossings_review` drops before
+    any wire workaround is considered. In this sheet the `NODE_A` trunk at `y=970`
+    had `R2` (`NODE_B`) above and `D3/D4` (`NODE_A`) below, forcing `NODE_B` to cross
+    `NODE_A` to reach `R_bal1` and `R5`; swapping `D3/D4` to `y=1030` and `R2/R5` to
+    `y=900..930` eliminated both `(320,970) NODE_A×NODE_B` and
+    `(470,970) U4A_INN×U4A_INP`, reducing structural crossings 3 → 1 while keeping
+    pin-by-pin netlist equivalence (0 diffs). `scripts/audit_crossings.py` prints
+    `BRANCH_SWAP_HINT` with `trunk_net`, `branch_net`, `upper_parts` and `lower_parts`
+    for every remaining structural crossing; `tests/case11_branch_swap.py` verifies
+    the hint on the old layout and 0 crossings after the swap.
 
 ## Workflow
 
@@ -378,7 +396,7 @@ pre-existing baseline noise on this project; anything else is a real error.
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
 3f. **Crossing / pin-escape audit (rule 21)** — run
-    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23).
+    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24).
     Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
     5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
     to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
@@ -535,7 +553,7 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
-- `scripts/audit_crossings.py` — rules 1/21/23 audit: wire over symbol body and foreign-net wire intruding into a component's
+- `scripts/audit_crossings.py` — rules 1/21/23/24 audit: wire over symbol body and foreign-net wire intruding into a component's
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
   intersections reported for human review.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
@@ -550,7 +568,7 @@ python scripts/audit_topology.py text_dump.json                       # rules 14
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
-python scripts/audit_crossings.py text_dump.json --pins pins.json               # rule 21 side placement / crossing
+python scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json  # rules 1/21/23/24 body, crossing & branch-swap hint
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}

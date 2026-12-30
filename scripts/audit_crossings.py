@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rules 1, 21 & 23 audit: wire-body intrusion, avoidable crossings, crossing plan.
+"""Rules 1, 21, 23 & 24 audit: wire-body intrusion, avoidable crossings, crossing plan.
 
 Rule 1 (hard fail): no wire may pass over a component symbol body or its pin marks.
 Rule 21 (hard fail): a component must be placed on the side of the existing trunks
@@ -9,6 +9,10 @@ corridor.
 Rule 23 (planning aid): when a structural crossing exists, report the nearest legal
 connection point (pin / wire endpoint / T-junction) and nearby movable components
 so the router can reposition parts to maximize direct links and minimize crossings.
+Rule 24 (planning aid): when the crossing is caused by two branches sitting on
+opposite sides of a trunk, report the parts on each side as a `branch_swap_hint`
+so the router swaps whole branches (components + attributes + wires) before
+accepting a crossing or drawing a detour.
 
 Checks (fail criteria):
   - WIRE_BODY_CROSS  : a wire segment penetrates a component body interior by > 1 px
@@ -107,6 +111,39 @@ def crossing_plan(pt, segs, pin_pts, radius=60.0):
     near_pins.sort(key=lambda e: e['dist'])
     return {'nearest_anchor': anchors[0] if anchors else None,
             'nearby_pins': near_pins[:4]}
+
+
+def branch_swap_hint(pt, segs, bodies, radius=120.0):
+    """Rule 24: for a horizontal-trunk x vertical-branch crossing, list the parts
+    on each side of the trunk so two opposite-net branches can be swapped as units."""
+    cx, cy = pt
+    trunk = branch = None
+    for net, a, b, wid in segs:
+        if net == (trunk or branch):
+            continue
+        if a[1] == b[1] and abs(a[1] - cy) < 0.6 and \
+           min(a[0], b[0]) <= cx <= max(a[0], b[0]):
+            trunk = (net, a, b)
+        elif a[0] == b[0] and abs(a[0] - cx) < 0.6 and \
+             min(a[1], b[1]) <= cy <= max(a[1], b[1]):
+            branch = (net, a, b)
+    if not trunk or not branch:
+        return None
+    upper, lower = [], []
+    for ref, rect in bodies.items():
+        mx, my = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+        d = math.hypot(mx - cx, my - cy)
+        if d <= radius:
+            item = {'ref': ref, 'center': [round(mx, 1), round(my, 1)],
+                    'dist': round(d, 1)}
+            (upper if my > cy else lower).append(item)
+    upper.sort(key=lambda e: e['dist'])
+    lower.sort(key=lambda e: e['dist'])
+    return {'trunk_net': trunk[0], 'branch_net': branch[0],
+            'upper_parts': upper[:5], 'lower_parts': lower[:5],
+            'advice': 'rule 24: swap the opposite-net upper/lower branch groups '
+                      '(components + attributes + flags + wires) so each net stays '
+                      'on one side of the trunk, then verify netlist equivalence'}
 
 
 def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
@@ -210,6 +247,7 @@ def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
         if k not in seen:
             seen.add(k)
             c['plan'] = crossing_plan(tuple(c['point']), segs, pin_pts)
+            c['swap_hint'] = branch_swap_hint(tuple(c['point']), segs, bodies)
             uniq.append(c)
 
     summary = {
@@ -259,6 +297,12 @@ def main():
         anc = plan.get('nearest_anchor')
         print('  REVIEW_CROSSING', x['point'], x['a'], 'vs', x['b'],
               '| nearest_anchor=', anc)
+        hint = x.get('swap_hint')
+        if hint:
+            up = [p['ref'] for p in hint['upper_parts']]
+            lo = [p['ref'] for p in hint['lower_parts']]
+            print('  BRANCH_SWAP_HINT trunk=%s branch=%s upper=%s lower=%s'
+                  % (hint['trunk_net'], hint['branch_net'], up, lo))
     print('RESULT', 'PASS' if rep['passed'] else 'FAIL')
     return 0 if rep['passed'] else 1
 
