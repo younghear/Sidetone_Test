@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 22 rules (condensed)
+## The 23 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -173,6 +173,22 @@ These are the acceptance criteria. Every routing decision must be justified agai
     `audit_connectivity.py` enforces `rotation % 180 == 0` and `audit_text.py` enforces the 5 px
     clearance of the resulting box, but neither script flags rot180 — visually scan the rendered
     sheet for upside-down text as a final check.
+
+23. **Crossing resolution planning: find the nearest connection point and reposition parts
+    before accepting a crossing or a wire-over-body.** When two nets would cross, or a wire
+    would overlap a symbol body (rule 1, hard fail), do NOT accept a wire workaround such as
+    routing a horizontal trunk straight through a resistor/header body. First identify the
+    nearest legal connection point — an existing wire endpoint, a T-junction, or a pin of the
+    conflicting nets — then try moving / rotating the nearby component(s) (`Component.update`,
+    plus their `Designator`/`Name` attributes and attached wires) to the side of the trunk
+    their net already occupies, so that direct connections increase and crossings decrease.
+    Typical fixes: drop a resistor below the trunk so only a clean perpendicular wire crossing
+    remains; flip a pin header 180° so its pins face the destination resistor instead of forcing
+    a wire through the header body. `scripts/audit_crossings.py --geom geom.json` hard-fails
+    `wire_body_cross > 0` (rule 1; own pin marks drawn inside a symbol outline are exempt),
+    `pin_escape_cross > 0` and `near_endpoints > 0`, and prints `nearest_anchor` for every
+    remaining structural `crossings_review` entry (rule 4 / rule 23). Only after this
+    repositioning search may a crossing be documented and retained.
 
 ## Workflow
 
@@ -362,7 +378,7 @@ pre-existing baseline noise on this project; anything else is a real error.
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
 3f. **Crossing / pin-escape audit (rule 21)** — run
-    `scripts/audit_crossings.py text_dump.json --pins pins.json`.
+    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23).
     Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
     5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
     to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
@@ -519,7 +535,7 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
-- `scripts/audit_crossings.py` — rule 21 audit: foreign-net wire intruding into a component's
+- `scripts/audit_crossings.py` — rules 1/21/23 audit: wire over symbol body and foreign-net wire intruding into a component's
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
   intersections reported for human review.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to

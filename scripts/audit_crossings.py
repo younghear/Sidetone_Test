@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rule 21 audit: avoidable wire crossings / pin-escape intrusion.
+"""Rules 1, 21 & 23 audit: wire-body intrusion, avoidable crossings, crossing plan.
 
-A component must be placed on the side of the existing trunks its net already
-occupies, so that no foreign-net wire runs through its pin-escape corridor.
-Scripts for rules 12-19 only check text/body clearance and same-net topology;
-they cannot tell that a foreign wire passing 5 px from a pin visually cuts the
-pin's escape wire.  This audit closes that gap.
+Rule 1 (hard fail): no wire may pass over a component symbol body or its pin marks.
+Rule 21 (hard fail): a component must be placed on the side of the existing trunks
+its net already occupies, so that no foreign-net wire runs through its pin-escape
+corridor.
+Rule 23 (planning aid): when a structural crossing exists, report the nearest legal
+connection point (pin / wire endpoint / T-junction) and nearby movable components
+so the router can reposition parts to maximize direct links and minimize crossings.
 
 Checks (fail criteria):
+  - WIRE_BODY_CROSS  : a wire segment penetrates a component body interior by > 1 px
+                       (rule 1; own pin escapes terminate at pin marks outside the body).
   - PIN_ESCAPE_CROSS : a foreign-net wire segment passes within `clearance`
                        (default 5 px, inclusive) of a connected component pin.
   - NEAR_ENDPOINT    : a wire endpoint of net A is strictly closer than
                        `clearance` to a foreign-net wire segment.
 
-Reported for human review (rule 4, not an automatic failure):
+Reported for human review (rule 4 / rule 23, not an automatic failure):
   - CROSSING         : two different-net orthogonal segments intersect strictly
-                       inside both segments (no junction dot).  Review whether
-                       moving a component / re-routing can eliminate it.
+                       inside both segments (no junction dot).  Each entry carries
+                       `nearest_anchor` and `nearby_components` for repositioning.
 """
 import argparse
 import json
@@ -51,7 +55,61 @@ def proper_cross(a, b, c, d):
     return None
 
 
-def audit(dump, pins_doc=None, clearance=5.0):
+def body_rect_of(g):
+    """Return (minX, minY, maxX, maxY) from raw CLI geom or normalized fixture."""
+    if not isinstance(g, dict):
+        return None
+    body = g.get('body')
+    if body and len(body) == 4:
+        return tuple(float(v) for v in body)
+    for e in g.get('geom', ()) or ():
+        if isinstance(e, dict) and e.get('bodyBBox'):
+            bb = e['bodyBBox']
+            return (float(bb['minX']), float(bb['minY']),
+                    float(bb['maxX']), float(bb['maxY']))
+    return None
+
+
+def seg_body_penetration(a, b, rect, eps=1.0):
+    """Positive depth (px) if an orthogonal segment enters a body rect interior."""
+    x0, y0, x1, y1 = rect
+    if a[0] == b[0]:  # vertical
+        x = a[0]
+        if x0 + eps < x < x1 - eps:
+            lo, hi = min(a[1], b[1]), max(a[1], b[1])
+            if lo < y1 - eps and hi > y0 + eps:
+                depth = min(x - x0, x1 - x)
+                return round(depth, 2)
+    elif a[1] == b[1]:  # horizontal
+        y = a[1]
+        if y0 + eps < y < y1 - eps:
+            lo, hi = min(a[0], b[0]), max(a[0], b[0])
+            if lo < x1 - eps and hi > x0 + eps:
+                depth = min(y - y0, y1 - y)
+                return round(depth, 2)
+    return 0.0
+
+
+def crossing_plan(pt, segs, pin_pts, radius=60.0):
+    """Rule 23: nearest legal connection points and nearby movable components."""
+    anchors = []
+    for net, a, b, wid in segs:
+        for p in (a, b):
+            d = math.hypot(p[0] - pt[0], p[1] - pt[1])
+            if d <= radius:
+                anchors.append({'point': list(p), 'net': net, 'dist': round(d, 2)})
+    anchors.sort(key=lambda e: e['dist'])
+    near_pins = []
+    for name, p in pin_pts:
+        d = math.hypot(p[0] - pt[0], p[1] - pt[1])
+        if d <= radius:
+            near_pins.append({'pin': name, 'point': list(p), 'dist': round(d, 2)})
+    near_pins.sort(key=lambda e: e['dist'])
+    return {'nearest_anchor': anchors[0] if anchors else None,
+            'nearby_pins': near_pins[:4]}
+
+
+def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
     items = dump.get('items', [])
     wires = [e for e in items if e.get('type') == 'Wire' and e.get('line')]
     segs = []
@@ -65,6 +123,47 @@ def audit(dump, pins_doc=None, clearance=5.0):
         for c in pins.get('comps', ()):
             for p in c.get('pins', ()):
                 pin_pts.append((f"{c['designator']}-{p['num']}", (p['x'], p['y'])))
+
+    # Rule 1: wire must not pass over any component symbol body
+    body_cross = []
+    bodies = {}
+    comp_pins = {}
+    if geom_doc:
+        g = geom_doc.get('value', geom_doc) if isinstance(geom_doc, dict) else geom_doc
+        for ref, entry in g.items():
+            if ref.startswith('__') or not isinstance(entry, dict):
+                continue
+            rect = body_rect_of(entry)
+            if rect:
+                bodies[ref] = rect
+    if pins_doc:
+        pins = pins_doc.get('value', pins_doc) if isinstance(pins_doc, dict) else pins_doc
+        for c in pins.get('comps', ()):
+            comp_pins[c['designator']] = [(p['num'], (p['x'], p['y'])) for p in c.get('pins', ())]
+
+    def net_of_pin(pt):
+        hits = [s[0] for s in segs if pt_seg_dist(pt, s[1], s[2]) <= 0.6]
+        return hits[0] if hits else None
+
+    for net, a, b, wid in segs:
+        for ref, rect in bodies.items():
+            depth = seg_body_penetration(a, b, rect)
+            if depth <= 0:
+                continue
+            # Exempt a component's own pin escape when the library symbol draws its
+            # pin mark inside the body outline (RJ11 jack, potentiometer, ...).
+            x0, y0, x1, y1 = rect
+            exempt = False
+            for pno, p in comp_pins.get(ref, ()):
+                if not (x0 - 2 <= p[0] <= x1 + 2 and y0 - 2 <= p[1] <= y1 + 2):
+                    continue
+                if net_of_pin(p) == net and (pt_seg_dist(p, a, b) <= 0.6):
+                    exempt = True
+                    break
+            if exempt:
+                continue
+            body_cross.append({'component': ref, 'net': net, 'wire': wid[:8] if wid else None,
+                               'segment': [list(a), list(b)], 'depth': depth})
 
     pin_cross = []
     for name, pt in pin_pts:
@@ -110,23 +209,29 @@ def audit(dump, pins_doc=None, clearance=5.0):
         k = (tuple(c['point']), tuple(sorted((c['a'], c['b']))))
         if k not in seen:
             seen.add(k)
+            c['plan'] = crossing_plan(tuple(c['point']), segs, pin_pts)
             uniq.append(c)
 
     summary = {
+        'wire_body_cross': len(body_cross),
         'pin_escape_cross': len(pin_cross),
         'near_endpoints': len(near),
         'crossings_review': len(uniq),
     }
-    passed = summary['pin_escape_cross'] == 0 and summary['near_endpoints'] == 0
+    passed = (summary['wire_body_cross'] == 0 and
+              summary['pin_escape_cross'] == 0 and
+              summary['near_endpoints'] == 0)
     return {'summary': summary, 'passed': passed,
+            'wire_body_cross': body_cross,
             'pin_escape_cross': pin_cross, 'near_endpoints': near,
             'crossings': uniq}
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Rule 21 crossing / pin-escape audit')
+    ap = argparse.ArgumentParser(description='Rules 1/21/23 crossing & body-intrusion audit')
     ap.add_argument('dump')
     ap.add_argument('--pins')
+    ap.add_argument('--geom', help='component geometry dump (raw or normalized)')
     ap.add_argument('--clearance', type=float, default=5.0)
     ap.add_argument('-o', '--output')
     args = ap.parse_args()
@@ -134,11 +239,15 @@ def main():
     if isinstance(dump.get('value'), dict):
         dump = dump['value']
     pins = json.load(open(args.pins, encoding='utf-8')) if args.pins else None
-    rep = audit(dump, pins, args.clearance)
+    geom = json.load(open(args.geom, encoding='utf-8')) if args.geom else None
+    rep = audit(dump, pins, geom, args.clearance)
     if args.output:
         json.dump(rep, open(args.output, 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
     print('CROSSINGS', json.dumps(rep['summary'], ensure_ascii=False))
+    for x in rep['wire_body_cross']:
+        print('  WIRE_BODY_CROSS', x['component'], x['net'], x['segment'],
+              'depth=%.2f' % x['depth'])
     for x in rep['pin_escape_cross']:
         print('  PIN_ESCAPE_CROSS', x['pin'], x['net'], 'vs', x['foreign_net'],
               x['point'], 'gap=%.2f' % x['gap'])
@@ -146,7 +255,10 @@ def main():
         print('  NEAR_ENDPOINT', x['point'], x['net'], 'vs', x['foreign_net'],
               'gap=%.2f' % x['gap'])
     for x in rep['crossings']:
-        print('  REVIEW_CROSSING', x['point'], x['a'], 'vs', x['b'])
+        plan = x.get('plan') or {}
+        anc = plan.get('nearest_anchor')
+        print('  REVIEW_CROSSING', x['point'], x['a'], 'vs', x['b'],
+              '| nearest_anchor=', anc)
     print('RESULT', 'PASS' if rep['passed'] else 'FAIL')
     return 0 if rep['passed'] else 1
 

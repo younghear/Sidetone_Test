@@ -1,16 +1,16 @@
-Sidetone_Test / Schematic1 / P1 - 22 rules full audit (2026-12-30)
+Sidetone_Test / Schematic1 / P1 - 23 rules full audit (2026-12-30)
 ================================================================
 NETLIST: components=35 pins=86 diffs=0
 NETLABEL_ORIENTATION: rot90=0 rot180=1 (exception: TIP at 10px TIP/RING pin pitch)
   ROT180 ('TIP', 225, 460)
---- Rules 12/13 (audit_text.py) ---
-texts=177 wires=102 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=60)
+--- Rules 1/12/13 (audit_text.py) ---
+texts=177 wires=103 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=58)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
 --- Rules 14/15 (audit_topology.py) ---
-TOPOLOGY: wires=59 nets=23 length=4509.0 junctions=6 U_detours=0 jogs=0 saving=0.0
+TOPOLOGY: wires=59 nets=23 length=4535.0 junctions=6 U_detours=0 jogs=0 saving=0.0
 --- Rule 16 (audit_power_flags.py) ---
 power_nets=5 netflags=31 netlabels=28 netlabel_violations=0 floating_flags=0 ok=True
 --- Rule 17/22 (audit_connectivity.py) ---
@@ -20,12 +20,13 @@ RESULT PASS
 --- Rules 18/19 (audit_islands.py) ---
 sections=4 signal_nets=20 island_labels=0 flag_body_clashes=0 crowded_components=0
 RESULT PASS
---- Rule 21 (audit_crossings.py) ---
-CROSSINGS {"pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 2}
-  REVIEW_CROSSING [470, 970] U4A_INN vs U4A_INP
-  REVIEW_CROSSING [320, 970] NODE_A vs NODE_B
+--- Rules 1/21/23 (audit_crossings.py) ---
+CROSSINGS {"wire_body_cross": 0, "pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 3}
+  REVIEW_CROSSING [320, 970] NODE_B vs NODE_A | nearest_anchor= {'point': [320, 930], 'net': 'NODE_B', 'dist': 40.0}
+  REVIEW_CROSSING [320, 865] BAL_MID vs V_REF | nearest_anchor= {'point': [320, 890], 'net': 'BAL_MID', 'dist': 25.0}
+  REVIEW_CROSSING [470, 970] U4A_INN vs U4A_INP | nearest_anchor= {'point': [475, 970], 'net': 'U4A_INP', 'dist': 5.0}
 RESULT PASS
 --- Regression tests ---
-PASS case9: parts placed on the correct side, no pin-escape crossings
+PASS case10: no wire over symbol body, crossing plan available
 ======================================================================
-ALL 9 CASES PASSED
+ALL 10 CASES PASSED
