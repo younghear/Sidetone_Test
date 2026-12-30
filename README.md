@@ -26,7 +26,7 @@ ai在布线的时候执行指令比较机械，绘制的连线很多不符合规
 
 
 
-## 2. 核心功能与 26 条规则
+## 2. 核心功能与 27 条规则
 
 为了解决这些问题，将一些特定的规则和标准整理为一个skill,下面是其中的关键规则。
 
@@ -54,7 +54,7 @@ ai在布线的时候执行指令比较机械，绘制的连线很多不符合规
 20. **审计归零不等于视觉合理，先调整元件几何位置而不是绕线规避**：渲染全图并放大每个多器件局部回路，若串联/反串器件错位导致公共节点必须绕 U/S 形线，或元件虽移动但相对位置仍别扭，就平移/旋转元件及其属性、导线、标号与电源符号，让回路读成一条短直链（例如 D3/D4 水平反串），复跑网表与全部审计。
 21. **按网络主干所在侧摆放元件，禁止异网导线切入引脚走廊**：移动元件前先查周边各网络导线；若某引脚的引出线会导致异网导线距已连接引脚 ≤ 5 px 或产生可避免的交叉，应把元件放到该网络主干所在的一侧（如把钳位二极管放在 R1/R2 下方，让 `NODE_A` 从 R1.2 竖直直下，而不是从 R2.2 旁 5 px 挤过），`scripts/audit_crossings.py` 校验 `pin_escape_cross=0 / near_endpoints=0`，不可消除的结构性交叉按规则 4 人工复核记录。
 
-22. **网络标签必须正立可读，消除自动生成的 180° 倒置标号**：EDA 重建导线时可能生成 `rotation: 90` 或 `rotation: 180` 的 NetLabel；竖排标签属违规，180° 标签会上下颠倒显示（如 `B EDON`、`NNI A4U`），同样不可接受。用 `updateNetLabel` 把锚点移到所属导线上的合适位置并设 `rotation: 0`（`rot0` 文字在锚点上方、`rot180` 在锚点下方偏左），确保正立后的 8 px 高文字框与异网导线、元件本体、其他文字保持 ≥ 5 px。仅当两条相邻信号线间距仅 10 px（如 2.54 mm 排针 1/2 脚）无法容纳 8 px + 5 px 时，才允许把 180° 标号放在导线外侧并注明例外（本工程仅 `TIP` 一处）。
+22. **网络标签必须正立可读，消除自动生成的 180° 倒置标号**：EDA 重建导线时可能生成 `rotation: 90` 或 `rotation: 180` 的 NetLabel；竖排标签属违规，180° 标签会上下颠倒显示（如 `B EDON`、`NNI A4U`），同样不可接受。用 `updateNetLabel` 把锚点移到所属导线上的合适位置并设 `rotation: 0`（`rot0` 文字在锚点上方、`rot180` 在锚点下方偏左），确保正立后的 8 px 高文字框与异网导线、元件本体、其他文字保持 ≥ 5 px。仅当两条相邻信号线间距仅 10 px（如 2.54 mm 排针 1/2 脚）无法容纳 8 px + 5 px 时，才允许把 180° 标号放在导线外侧并注明例外（本工程曾仅 `TIP` 一处，按规则 27 整理后已全部消除，27 个 NetLabel 竖排 0、180° 0）。
 
 23. **交叉规划时先寻找最近连接点并移动元件，严禁导线穿越元件本体（规则 1 硬失败）**：出现导线交叉或导线压过元件本体时，不接受「绕线规避」；先定位两个冲突网络最近的合法连接点（导线端点、T 形分支点或引脚），再平移/旋转附近元件到其网络主干所在一侧，使直连更多、交叉更少。本工程两处实例：`V_REF` 水平主干原本穿过 `R_bal1` 本体（`316..324, 860..880`），将 `R_bal1` 下移 40 px 至 `(320,910)` 后仅保留一处干净的垂直交叉 `(320,865) BAL_MID×V_REF`；`J_MIC` 的 `MIC_MOD_OUT` 从 2 脚向右穿过排针本体与引脚号，将排针旋转 180°、电源/地符号移到同侧后实现零本体穿越。`scripts/audit_crossings.py --geom geom.json` 硬校验 `wire_body_cross=0 / pin_escape_cross=0 / near_endpoints=0`，并为每处保留的 `crossings_review` 输出 `nearest_anchor` 供后续布局优化。
 
@@ -133,7 +133,7 @@ python tests/case13_upstream_place.py
 
 | A13 | EDA 多次拆建导线后的导出几何可信性 | `sch_Document.getElementsInRegion` 在多段导线反复删除/重建后会把 `line` 返回成无序 LINE 端点对；`scripts/sync_wires.py` 从已保存 `P1.esch2` 的 LINE 记录按 ticket 顺序重建连贯正交折线，58 条导线与磁盘完全一致；T 形分支在主干中显式建顶点（`(620,926)`），磁盘重载后逐脚网表仍 0 差异 | `scripts/sync_wires.py`、Case 10 / Case 11 / Case 12 / Case 13、`docs/test-results/zero_violations.txt` | 已达成 |
 
-J_MIC 局部遮挡修复效果见 [`docs/images/jmic_after_clearance5.png`](docs/images/jmic_after_clearance5.png)；NODE_B / U4A_INN 由 U 形绕线改为 T 形连接的前后对比见 [`docs/images/nodeb_before.png`](docs/images/nodeb_before.png) 与 [`docs/images/nodeb_after_tbranch.png`](docs/images/nodeb_after_tbranch.png)；NODE_B 5 px 小弯改为直线后的效果见 [`docs/images/nodeb_after_nojog.png`](docs/images/nodeb_after_nojog.png)（对照 `nodeb_after_tbranch.png`）；电源/地全部符号化后的全图见 [`docs/images/full_after_netflags.png`](docs/images/full_after_netflags.png)；J1 与桥堆直连、标号贴回导线的局部效果见 [`docs/images/line_direct_connect.png`](docs/images/line_direct_connect.png)，最终全图见 [`docs/images/full_after_connect.png`](docs/images/full_after_connect.png)；规则 18/19 修复后的摘机回路直连与 RV_hook 接地符号避让见 [`docs/images/hook_after_rules1819.png`](docs/images/hook_after_rules1819.png)；26 条规则全图 0 违规的最终全图见 [`docs/images/full_zero_violations.png`](docs/images/full_zero_violations.png)；规则 27 源端/负载整体上移后的偏置区局部见 [`docs/images/bias_upstream_rule27.png`](docs/images/bias_upstream_rule27.png)；完整审计记录见 [`docs/test-results/zero_violations.txt`](docs/test-results/zero_violations.txt)、[`docs/test-results/rules1819.txt`](docs/test-results/rules1819.txt)、[`docs/test-results/clearance5.txt`](docs/test-results/clearance5.txt)、[`docs/test-results/topology.txt`](docs/test-results/topology.txt)、[`docs/test-results/power_flags.json`](docs/test-results/power_flags.json) 与 [`docs/test-results/connectivity.txt`](docs/test-results/connectivity.txt)。
+J_MIC 局部遮挡修复效果见 [`docs/images/jmic_after_clearance5.png`](docs/images/jmic_after_clearance5.png)；NODE_B / U4A_INN 由 U 形绕线改为 T 形连接的前后对比见 [`docs/images/nodeb_before.png`](docs/images/nodeb_before.png) 与 [`docs/images/nodeb_after_tbranch.png`](docs/images/nodeb_after_tbranch.png)；NODE_B 5 px 小弯改为直线后的效果见 [`docs/images/nodeb_after_nojog.png`](docs/images/nodeb_after_nojog.png)（对照 `nodeb_after_tbranch.png`）；电源/地全部符号化后的全图见 [`docs/images/full_after_netflags.png`](docs/images/full_after_netflags.png)；J1 与桥堆直连、标号贴回导线的局部效果见 [`docs/images/line_direct_connect.png`](docs/images/line_direct_connect.png)，最终全图见 [`docs/images/full_after_connect.png`](docs/images/full_after_connect.png)；规则 18/19 修复后的摘机回路直连与 RV_hook 接地符号避让见 [`docs/images/hook_after_rules1819.png`](docs/images/hook_after_rules1819.png)；27 条规则全图 0 违规的最终全图见 [`docs/images/full_zero_violations.png`](docs/images/full_zero_violations.png)；规则 27 源端/负载整体上移后的偏置区局部见 [`docs/images/bias_upstream_rule27.png`](docs/images/bias_upstream_rule27.png)；完整审计记录见 [`docs/test-results/zero_violations.txt`](docs/test-results/zero_violations.txt)、[`docs/test-results/rules1819.txt`](docs/test-results/rules1819.txt)、[`docs/test-results/clearance5.txt`](docs/test-results/clearance5.txt)、[`docs/test-results/topology.txt`](docs/test-results/topology.txt)、[`docs/test-results/power_flags.json`](docs/test-results/power_flags.json) 与 [`docs/test-results/connectivity.txt`](docs/test-results/connectivity.txt)。
 
 ```bash
 # 0) 从保存的 P1.esch2 重建导线连贯折线（规避 EDA 无序 LINE 端点对问题）
@@ -150,6 +150,8 @@ python scripts/audit_connectivity.py audit_text.json geom.json --pins pins.json
 python scripts/audit_islands.py audit_text.json geom.json --clearance 5
 # 规则 1/21/23/24/25/26/27 导线本体/引线穿越、交叉与上游整体上移规划审计（硬指标全为 0）
 python scripts/audit_crossings.py audit_text.json --pins pins.json --geom geom.json
+# 27 条规则逐项核验清单（含正交、平行线距、线长、标签方向、NC 标注）
+python scripts/audit_all_rules.py --dump audit_text.json --geom geom.json --pins pins.json
 ```
 
 

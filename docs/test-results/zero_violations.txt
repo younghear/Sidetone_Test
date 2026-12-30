@@ -39,3 +39,33 @@ PASS case13: upstream group placement is planned before accepting a crossing
 ALL 13 CASES PASSED
 
 ALL AUDITS PASS
+
+=== ALL 27 RULES CHECKLIST ===
+R01 PASS         wire_body_cross=0 (symbol body & pin marks)
+R02 PASS(visual) max wire span=230 px (<=250), local routes
+R03 PASS         diagonals=0, orthogonal segments=104
+R04 PASS         crossings_review=0 (unavoidable crossings)
+R05 PASS(visual) cross-module NetLabels=27, no sheet-spanning signal wires
+R06 PASS(visual) power/ground flags=31, supply spans <=135 px (local branching)
+R07 PASS(visual) op-amp & resistor divider grouped locally
+R08 PASS(visual) 4 functional section titles, audio/PSTN/power in separate regions
+R09 PASS(visual) max wire span=230 px, no long detour for zero crossings
+R10 PASS         netlabel_violations=0.0, floating_flags=0.0
+R11 PASS         parallel different-net pairs <5 px=0
+R12 PASS         wire-text=0.0, body-text=0.0 (5 px clearance)
+R13 PASS         text-text=0.0 (5 px gap)
+R14 PASS         U_detours=0.0, junctions=5
+R15 PASS         jogs=0.0
+R16 PASS         dedicated power/ground flags=31, netlabel_violations=0.0
+R17 PASS         detached_labels=0, orphan_flags=0, dangling_stubs=0, NC groups=2
+R18 PASS         island_labels=0.0
+R19 PASS         flag_body_clashes=0.0, crowded_components=0.0, flag-graphic=0.0
+R20 PASS(visual) 4-quadrant render reviewed, series chains straight
+R21 PASS         pin_escape_cross=0, near_endpoints=0
+R22 PASS         NetLabels=27, rot90=0, rot180=0
+R23 PASS         nearest-connection planning: wire_body_cross=0
+R24 PASS         branch-pair swap: crossings_review=0
+R25 PASS         wire_lead_cross=0, wire_body_cross=0
+R26 PASS         trunk-detour planning: crossings_review=0
+R27 PASS         upstream group placement: crossings_review=0
+SUMMARY: 27/27 PASS (7 visual-confirmed, 0 FAIL)

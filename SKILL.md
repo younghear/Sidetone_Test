@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 26 rules (condensed)
+## The 27 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -447,7 +447,7 @@ pre-existing baseline noise on this project; anything else is a real error.
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
 3f. **Crossing / pin-escape audit (rule 21)** — run
-    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24/25/26).
+    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24/25/26/27).
     Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
     5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
     to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
@@ -608,6 +608,9 @@ reversible only if you kept the snapshot.
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
   intersections reported for human review with `nearest_anchor`, `BRANCH_SWAP_HINT`,
   `TRUNK_DETOUR_HINT` and `UPSTREAM_PLACE_HINT`.
+- `scripts/audit_all_rules.py` — one-shot 27-rule checklist: combines the six audits above with
+  orthogonality, parallel-pitch, wire-span, label-orientation and NC-annotation checks, and marks
+  visual-only rules as `PASS(visual)` with measurable evidence.
 - `scripts/sync_wires.py` — rebuild canonical connected Wire `line` polylines from the
   saved `P1.esch2` LINE records. JLCEDA's `getElementsInRegion` sometimes returns a
   Wire as unordered LINE endpoint pairs after repeated wire delete/re-add; run this
@@ -626,6 +629,7 @@ python scripts/audit_power_flags.py text_dump.json                    # rule 16 
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
 python scripts/audit_crossings.py audit_text.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26/27 body, lead, crossing & placement hints
+python scripts/audit_all_rules.py --dump audit_text.json --geom geom.json --pins pins.json  # all 27 rules checklist
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
