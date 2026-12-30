@@ -236,6 +236,29 @@ These are the acceptance criteria. Every routing decision must be justified agai
     emits `TRUNK_DETOUR_HINT` with `clear_bands` for every crossing; only after
     that band search fails may a crossing be documented under rule 4.
 
+27. **Before accepting a crossing or detouring a wire, relocate the whole
+    source/load group of the horizontal trunk net ABOVE the opposing branch
+    group (upstream group placement).** When a net's source (divider, power/
+    ground flags) and its load (resistor, op-amp input) sit below or inside the
+    branch cluster, its horizontal trunk has to cut through foreign-net branches.
+    Move the *entire* group — source parts, load part, `Designator`/`Name`
+    attributes, power/ground NetFlags and NetLabels — as a unit into the clear
+    upper band (larger EDA `y`, visually higher), then let the trunk run
+    horizontally across the upper band and drop straight down to the load pin.
+    In this sheet `R_b1`/`R_b2`/`C_b` and `R4` were moved up to `y=1045..1130`,
+    `3V3_AVDD`/`AGND` flags and attributes moved with them, and `V_REF` now runs
+    along `y=1065` then descends at `x=490` to `R4-1` `(435,930)`; the
+    `U4A_INN` trunk stays below at `y=926` with an explicit T vertex at
+    `(620,926)` for the `R6-1` branch. Result: `crossings_review` 1 → 0 (true
+    zero crossings), `wire_body_cross=0 / wire_lead_cross=0 /
+    pin_escape_cross=0 / near_endpoints=0`, 27 upright NetLabels with 0 detached
+    labels, and 35 components / 86 pins netlist 0 diff. Always move the group
+    together (never leave flags or text behind), keep ≥5 px clearance, and
+    re-verify the per-pin netlist. `scripts/audit_crossings.py` emits
+    `UPSTREAM_PLACE_HINT` (`trunk_net`, `upper_parts`, `suggested_upper_band`);
+    `tests/case13_upstream_place.py` reproduces the old crossing and the clean
+    upper-group layout.
+
 ## Workflow
 
 Work on one schematic page at a time. The CLI session is stateful; pass the same session
@@ -581,9 +604,14 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
-- `scripts/audit_crossings.py` — rules 1/21/23/24/25/26 audit: wire over symbol body and foreign-net wire intruding into a component's
+- `scripts/audit_crossings.py` — rules 1/21/23/24/25/26/27 audit: wire over symbol body and foreign-net wire intruding into a component's
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
-  intersections reported for human review.
+  intersections reported for human review with `nearest_anchor`, `BRANCH_SWAP_HINT`,
+  `TRUNK_DETOUR_HINT` and `UPSTREAM_PLACE_HINT`.
+- `scripts/sync_wires.py` — rebuild canonical connected Wire `line` polylines from the
+  saved `P1.esch2` LINE records. JLCEDA's `getElementsInRegion` sometimes returns a
+  Wire as unordered LINE endpoint pairs after repeated wire delete/re-add; run this
+  before any audit so wire geometry matches the saved file exactly.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -591,12 +619,13 @@ reversible only if you kept the snapshot.
 
 ```
 lceda-pro invoke --session SID --code-file scripts/dump_text.js --timeout 180000 > text_dump.json
-python scripts/audit_text.py text_dump.json geom.json --clearance 5   # rules 12/13 baseline
+python scripts/sync_wires.py text_dump.json sch/Schematic1/P1.esch2 -o audit_text.json
+python scripts/audit_text.py audit_text.json geom.json --clearance 5   # rules 12/13 baseline
 python scripts/audit_topology.py text_dump.json                       # rules 14/15 U-detour + jog audit
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
-python scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26 body, lead, crossing & detour hint
+python scripts/audit_crossings.py audit_text.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26/27 body, lead, crossing & placement hints
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}

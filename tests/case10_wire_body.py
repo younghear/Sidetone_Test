@@ -20,9 +20,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import audit_crossings as A  # noqa: E402
 
-DUMP = os.path.join(ROOT, '.workbuddy', 'text_dump_now.json')
+# sync_wires.py rebuilds canonical Wire polylines from the saved P1.esch2
+DUMP = os.path.join(ROOT, '.workbuddy', 'audit_text.json')
 PINS = os.path.join(ROOT, '.workbuddy', 'pins_now.json')
-GEOM = os.path.join(ROOT, '.workbuddy', 'audit_geom.json')
+GEOM = os.path.join(ROOT, '.workbuddy', 'geom_flat.json')
 if not os.path.exists(GEOM):
     GEOM = os.path.join(ROOT, 'tests', 'fixtures', 'geom_rules1819.json')
 OUT = os.path.join(ROOT, 'tests', 'out')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rules 1, 21, 23 & 24 audit: wire-body intrusion, avoidable crossings, crossing plan.
+"""Rules 1, 21, 23, 24 & 27 audit: wire-body intrusion, avoidable crossings, crossing plan.
 
 Rule 1 (hard fail): no wire may pass over a component symbol body or its pin marks.
 Rule 21 (hard fail): a component must be placed on the side of the existing trunks
@@ -13,6 +13,10 @@ Rule 24 (planning aid): when the crossing is caused by two branches sitting on
 opposite sides of a trunk, report the parts on each side as a `branch_swap_hint`
 so the router swaps whole branches (components + attributes + wires) before
 accepting a crossing or drawing a detour.
+Rule 27 (planning aid): when a horizontal trunk crosses a vertical branch, report
+the upper-band group as an `upstream_place_hint` so the source/load group
+(divider, load resistor, power/ground flags, attributes and NetLabels) of the
+trunk net is moved as a unit to the clear upper band instead of detouring the wire.
 
 Checks (fail criteria):
   - WIRE_BODY_CROSS  : a wire segment penetrates a component body interior by > 1 px
@@ -194,6 +198,44 @@ def trunk_detour_hint(pt, segs, bodies, radius=140.0):
                       'netlist equivalence'}
 
 
+def upstream_place_hint(pt, segs, bodies, radius=140.0):
+    """Rule 27: list the clear upper band and upper parts to relocate as a group.
+
+    In JLCEDA coordinates larger `y` is visually higher. Before accepting a
+    crossing, the source/load group of the horizontal trunk net should be moved
+    as a whole into a clear upper band so the trunk descends from above straight
+    to its load instead of crossing the opposing branch.
+    """
+    cx, cy = pt
+    trunk = None
+    for net, a, b, wid in segs:
+        if a[1] == b[1] and abs(a[1] - cy) < 0.6 and \
+           min(a[0], b[0]) <= cx <= max(a[0], b[0]):
+            trunk = (net, a, b)
+            break
+    if not trunk:
+        return None
+    lo, hi = min(trunk[1][0], trunk[2][0]), max(trunk[1][0], trunk[2][0])
+    nearby = []
+    for ref, rect in bodies.items():
+        if rect[2] >= lo - radius and rect[0] <= hi + radius and \
+           rect[3] >= cy - radius and rect[1] <= cy + radius:
+            nearby.append((ref, rect))
+    upper = sorted([(ref, rect) for ref, rect in nearby
+                    if (rect[1] + rect[3]) / 2 > cy],
+                   key=lambda e: (e[1][1] + e[1][3]) / 2)
+    band = max(r[3] for _, r in upper) + 11 if upper else cy + 40
+    return {'trunk_net': trunk[0],
+            'upper_parts': [ref for ref, _ in upper[:6]],
+            'suggested_upper_band': round(band, 1),
+            'advice': 'rule 27: move the source/load group (divider, load '
+                      'resistor, power/ground flags, attributes and NetLabels) '
+                      'of the horizontal trunk net as a unit into the clear '
+                      'upper band, then route the trunk from above straight '
+                      'down to the load; keep >=5 px clearance and verify '
+                      'netlist equivalence'}
+
+
 def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
     items = dump.get('items', [])
     wires = [e for e in items if e.get('type') == 'Wire' and e.get('line')]
@@ -358,6 +400,7 @@ def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
             c['plan'] = crossing_plan(tuple(c['point']), segs, pin_pts)
             c['swap_hint'] = branch_swap_hint(tuple(c['point']), segs, bodies)
             c['detour_hint'] = trunk_detour_hint(tuple(c['point']), segs, bodies)
+            c['upstream_hint'] = upstream_place_hint(tuple(c['point']), segs, bodies)
             uniq.append(c)
 
     summary = {
@@ -423,6 +466,10 @@ def main():
         if det:
             print('  TRUNK_DETOUR_HINT trunk=%s clear_bands=%s'
                   % (det['trunk_net'], det['clear_bands']))
+        up = x.get('upstream_hint')
+        if up:
+            print('  UPSTREAM_PLACE_HINT trunk=%s upper=%s suggested_upper_band=%s'
+                  % (up['trunk_net'], up['upper_parts'], up['suggested_upper_band']))
     print('RESULT', 'PASS' if rep['passed'] else 'FAIL')
     return 0 if rep['passed'] else 1
 

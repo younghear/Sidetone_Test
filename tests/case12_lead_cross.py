@@ -19,9 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import audit_crossings as A  # noqa: E402
 
-DUMP = os.path.join(ROOT, '.workbuddy', 'text_dump_now.json')
+# sync_wires.py rebuilds canonical Wire polylines from the saved P1.esch2
+DUMP = os.path.join(ROOT, '.workbuddy', 'audit_text.json')
 PINS = os.path.join(ROOT, '.workbuddy', 'pins_now.json')
-GEOM = os.path.join(ROOT, '.workbuddy', 'audit_geom.json')
+GEOM = os.path.join(ROOT, '.workbuddy', 'geom_flat.json')
 OUT = os.path.join(ROOT, 'tests', 'out')
 os.makedirs(OUT, exist_ok=True)
 
@@ -78,8 +79,19 @@ def main():
     hit = [c for c in rep_b['crossings'] if c['point'] == [320, 865]]
     print('negative B (V_REF x BAL_MID crossing):', hit[0]['detour_hint'] if hit else None)
     assert hit, 'expected (320,865) V_REF x BAL_MID crossing'
-    assert any(715 <= y <= 745 for y in hit[0]['detour_hint']['clear_bands']), \
-        'expected clear detour band near y=735'
+    bands = hit[0]['detour_hint']['clear_bands']
+    assert bands, 'expected at least one clear detour band outside the branch group'
+    # Every proposed band must be >=5 px clear of nearby component bodies
+    for y in bands:
+        for ref, rect in geom.items():
+            if ref.startswith('__'):
+                continue
+            bb = rect.get('body') or rect.get('geom', [{}])[0].get('bodyBBox')
+            if isinstance(bb, dict):
+                bb = [bb['minX'], bb['minY'], bb['maxX'], bb['maxY']]
+            if bb and min(bb[0], bb[2]) <= 460 and max(bb[0], bb[2]) >= 320 \
+               and bb[1] - 5 <= y <= bb[3] + 5:
+                raise AssertionError('band %s not clear of %s %s' % (y, ref, bb))
 
     json.dump(rep, open(os.path.join(OUT, 'case12_lead_cross.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)

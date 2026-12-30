@@ -1,16 +1,15 @@
-Sidetone_Test / Schematic1 / P1 - 26 rules full audit (2026-12-30)
-================================================================
+Sidetone_Test / Schematic1 / P1 - 27 rules full audit (2026-12-30)
+========================================================================
 NETLIST: components=35 pins=86 diffs=0
-NETLABEL_ORIENTATION: rot90=0 rot180=1 (exception: TIP at 10px TIP/RING pin pitch)
-  ROT180 (TIP, 225, 460)
+NETLABEL_ORIENTATION: rot90=0 rot180=0
 --- Rules 1/12/13 (audit_text.py) ---
 texts=176 wires=104 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=54)
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=60)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
 --- Rules 14/15 (audit_topology.py) ---
-TOPOLOGY: wires=58 nets=23 length=4642.0 junctions=5 U_detours=0 jogs=0 saving=0.0
+TOPOLOGY: wires=58 nets=23 length=4401.0 junctions=5 U_detours=0 jogs=0 saving=0.0
 --- Rule 16 (audit_power_flags.py) ---
 power_nets=5 netflags=31 netlabels=27 netlabel_violations=0 floating_flags=0 ok=True
 --- Rule 17/22 (audit_connectivity.py) ---
@@ -20,13 +19,23 @@ RESULT PASS
 --- Rules 18/19 (audit_islands.py) ---
 sections=4 signal_nets=20 island_labels=0 flag_body_clashes=0 crowded_components=0
 RESULT PASS
---- Rules 1/21/23/24/25/26 (audit_crossings.py) ---
-CROSSINGS {"wire_body_cross": 0, "wire_lead_cross": 0, "pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 1}
-  REVIEW_CROSSING [450, 880] U4A_INN vs V_REF | nearest_anchor= {'point': [450, 870], 'net': 'U4A_INN', 'dist': 10.0}
-  BRANCH_SWAP_HINT trunk=V_REF branch=U4A_INN upper=['R4', 'R3', 'U4A'] lower=['R5', 'C_bal']
-  TRUNK_DETOUR_HINT trunk=V_REF clear_bands=[788.5, 991.5]
+--- Rules 1/21/23/24/25/26/27 (audit_crossings.py) ---
+CROSSINGS {"wire_body_cross": 0, "wire_lead_cross": 0, "pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 0}
 RESULT PASS
 --- Regression tests ---
+PASS case1: clean=0/0/0, legacy 0-overlap but 11 clearance violations, injected crossing=12, injected 2px-near=1 (overlap=0)
+PASS case2: union preserved, 0 diagonals, 82 nets / 246 pins matched
+PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, diagonals=0, components=88, nets=82, pins=246
+PASS case4: rule 14 topology audit detects U detour, T branch saves 110.0 px (30.6%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
+PASS case5: rule 15 jog detection works; aligning the trunk removes the dog-leg and saves 5.0 px
+PASS case6: power/GND symbols only, all flags anchored
+PASS case7: all connectable pins wired, NetLabels anchored, NC pins explicit
+PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
+PASS case9: parts placed on the correct side, no pin-escape crossings
+PASS case10: no wire over symbol body, crossing plan available
+PASS case11: branch-swap hint detects opposite-net branches and swap removes crossing
 PASS case12: pin-lead occlusion detected; trunk detour planned before accepting crossing
+PASS case13: upstream group placement is planned before accepting a crossing
+ALL 13 CASES PASSED
 
-ALL 12 CASES PASSED
+ALL AUDITS PASS
