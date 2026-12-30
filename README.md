@@ -10,7 +10,7 @@
 
 ## 使用：
 
-在对话框中输入：用 schematic-routing-rules 按 21 条规则重布 <你的工程路径>/<工程的图纸> ,比如工程和图纸的实际路径为：D:/hardware/Sidetone_Test/Schematic1/P1，然后skill会自动重新布线。
+在对话框中输入：用 schematic-routing-rules 按 22 条规则重布 <你的工程路径>/<工程的图纸> ,比如工程和图纸的实际路径为：D:/hardware/Sidetone_Test/Schematic1/P1，然后skill会自动重新布线。
 
 # 以下为本skil解决的问题和原理
 
@@ -26,7 +26,7 @@ ai在布线的时候执行指令比较机械，绘制的连线很多不符合规
 
 
 
-## 2. 核心功能与 21 条规则
+## 2. 核心功能与 22 条规则
 
 为了解决这些问题，将一些特定的规则和标准整理为一个skill,下面是其中的关键规则。
 
@@ -53,6 +53,8 @@ ai在布线的时候执行指令比较机械，绘制的连线很多不符合规
 19. **电源/地符号的图形本体与名称文字都不得压盖或贴靠元件本体，至少 5 px 间距**：`getPrimitivesBBox()` 只返回 NetFlag 的名称文字（在锚点上方），而绘制的电源/地图形在锚点下方（约 `[x-10, y, x+10, y+19]`，原始几何夹具中以 `__<flagId>` 条目存在）；图形与文字都必须和任意元件本体/引脚标记/文字保持 5 px 间距。同一元件同网多脚（如滑臂短接电位器）应就近短接，JLCEDA 要求每条导线各有自己的 NetLabel/NetFlag 且 `addNetFlag` 必须落在**导线端点**才能给导线命名（落在中间点会退化为 `$1Nxxxx`），因此只允许在远离元件处放置互不拥挤的符号，不允许贴压在元件上。
 20. **审计归零不等于视觉合理，先调整元件几何位置而不是绕线规避**：渲染全图并放大每个多器件局部回路，若串联/反串器件错位导致公共节点必须绕 U/S 形线，或元件虽移动但相对位置仍别扭，就平移/旋转元件及其属性、导线、标号与电源符号，让回路读成一条短直链（例如 D3/D4 水平反串），复跑网表与全部审计。
 21. **按网络主干所在侧摆放元件，禁止异网导线切入引脚走廊**：移动元件前先查周边各网络导线；若某引脚的引出线会导致异网导线距已连接引脚 ≤ 5 px 或产生可避免的交叉，应把元件放到该网络主干所在的一侧（如把钳位二极管放在 R1/R2 下方，让 `NODE_A` 从 R1.2 竖直直下，而不是从 R2.2 旁 5 px 挤过），`scripts/audit_crossings.py` 校验 `pin_escape_cross=0 / near_endpoints=0`，不可消除的结构性交叉按规则 4 人工复核记录。
+
+22. **网络标签必须正立可读，消除自动生成的 180° 倒置标号**：EDA 重建导线时可能生成 `rotation: 90` 或 `rotation: 180` 的 NetLabel；竖排标签属违规，180° 标签会上下颠倒显示（如 `B EDON`、`NNI A4U`），同样不可接受。用 `updateNetLabel` 把锚点移到所属导线上的合适位置并设 `rotation: 0`（`rot0` 文字在锚点上方、`rot180` 在锚点下方偏左），确保正立后的 8 px 高文字框与异网导线、元件本体、其他文字保持 ≥ 5 px。仅当两条相邻信号线间距仅 10 px（如 2.54 mm 排针 1/2 脚）无法容纳 8 px + 5 px 时，才允许把 180° 标号放在导线外侧并注明例外（本工程仅 `TIP` 一处）。
 
 > 库符号自身绘制的引脚号/引脚名与本体轮廓、以及与其所连接引脚的 escape 导线之间的固有间距（约 4.8 px，由元件库决定）属于固有豁免；NetLabel 与同网导线、以及密脚连接器（≤ 12 px 脚距）相邻引脚 escape 线之间的无重叠接触也属固有豁免；它们与其他导线、其他元件本体、其他文字仍须满足 5 px 间距。
 
@@ -102,7 +104,7 @@ python tests/case9_crossings.py
 
 | 编号 | 立项目标               | 验收指标                   | 验证方式                                      | 状态  |
 | -- | ------------------ | ---------------------- | ----------------------------------------- | --- |
-| A1 | 21 条可读性与丝印避让规则可执行化 | 规则文档 + 审计脚本覆盖规则 12/13（≥5 px 间距）、规则 14（T 形拓扑）、规则 15（禁止小弯）、规则 16（电源/地符号）、规则 17（可连接引脚直连 + 标号贴线）、规则 18（同模块信号直连无孤岛）与规则 19（符号图形本体 ≥5 px 避让元件） | `SKILL.md`、`scripts/audit_text.py --clearance 5`、`scripts/audit_topology.py`、`scripts/audit_power_flags.py`、`scripts/audit_connectivity.py`、`scripts/audit_islands.py`、Case 1 / Case 4 / Case 5 / Case 6 / Case 7 / Case 8 | 已达成 |
+| A1 | 22 条可读性与丝印避让规则可执行化 | 规则文档 + 审计脚本覆盖规则 12/13（≥5 px 间距）、规则 14（T 形拓扑）、规则 15（禁止小弯）、规则 16（电源/地符号）、规则 17（可连接引脚直连 + 标号贴线）、规则 18（同模块信号直连无孤岛）与规则 19（符号图形本体 ≥5 px 避让元件） | `SKILL.md`、`scripts/audit_text.py --clearance 5`、`scripts/audit_topology.py`、`scripts/audit_power_flags.py`、`scripts/audit_connectivity.py`、`scripts/audit_islands.py`、Case 1 / Case 4 / Case 5 / Case 6 / Case 7 / Case 8 | 已达成 |
 | A2 | A* 正交布线不穿本体/引脚条/文字 | 0 斜线、0 失败、246 引脚全覆盖    | `scripts/route_schematic.py`、Case 3       | 已达成 |
 | A3 | 折线合并减少导线对象且不破坏连接   | 合并前后单元段集合完全相等，保留全部引脚断点 | `scripts/merge_wires.py`、Case 2           | 已达成 |
 | A4 | 改版后电气完全等价          | 逐脚网表 0 差异              | `scripts/verify_netlist.py`、Case 2        | 已达成 |
@@ -112,10 +114,10 @@ python tests/case9_crossings.py
 | A8 | 电源/地一律用专用电路符号，不用网络号 | 本工程 5 个电源/地网络（+5V_IN / 3V3_AVDD / AGND / DGND / LINE_GND）共 31 个 NetFlag，电源/地 NetLabel = 0、悬空符号 = 0；5 px 间距 0/0/0，`U_detours = 0`、`jogs = 0`，总长 3055 → 2915 px，逐脚网表 23 网 / 82 引脚 0 差异 | `scripts/audit_power_flags.py`、`scripts/audit_text.py --clearance 5`、`scripts/audit_topology.py`、Case 6、本工程实测 | 已达成 |
 | A9 | 可连接引脚直连，标号贴回导线、空脚明确 NC | J1 与 MB6S 桥堆旋转/镜像后 TIP/RING 直线直连；36 个 NetLabel 全部锚定在所属导线上（`detached_labels = 0`、`dangling_stubs = 0`、`orphan_flags = 0`），4 个真正未用引脚（J1-3/4、T1-5/6）标 `NC`；逐脚网表 23 网 / 86 引脚 0 差异 | `scripts/audit_connectivity.py`、Case 7、本工程实测 | 已达成 |
 | A10 | 功能块回路直连、电源/地符号不压元件 | 摘机回路 `BRIDGE_DC` 两处同名标号孤岛合并为一根直连导线；RV_hook 双接地符号移离元件本体 ≥14 px，`LINE_GND` 符号本体与名称文字均不再压盖 RV_hook；逐脚网表 0 差异 | `scripts/audit_islands.py`、Case 8、`docs/images/hook_after_rules1819.png` | 已达成 |
-| A11 | 21 条规则全图 0 违规、电气完全等价 | 180 处文字 / 106 条导线 / 35 个元件本体 / 31 个电源地符号：`wire-text=0 / body-text=0 / text-text=0 / flag-graphic=0`、`U_detours=0 / jogs=0`、`netlabel_violations=0 / floating_flags=0`、`detached_labels=0 / orphan_flags=0 / dangling_stubs=0 / power_netlabels=0`、`island_labels=0 / flag_body_clashes=0 / crowded_components=0`、`pin_escape_cross=0 / near_endpoints=0`；D3/D4 移至 R1/R2 下方 y=900 水平反串，`NODE_A` 从 R1.2 竖直直下，无引脚走廊穿越；35 元件 / 86 引脚逐脚网表 0 差异；回归测试 9/9 通过 | `docs/test-results/zero_violations.txt`、`docs/images/full_zero_violations.png`、`python tests/run_all.py` | 已达成 |
-| A12 | 按网络所在侧摆放元件，消除可避免的交叉 | 元件放到其网络主干所在侧（D3/D4 在电桥下方、`NODE_A` 直下；U4A_INN 避开 U4A.4 引脚走廊），`pin_escape_cross=0 / near_endpoints=0`；3 处结构性跨网交叉（NODE_A×NODE_B、U4A_INN×U4A_INP、V_REF×BAL_MID）无连接点，按规则 4 人工复核保留 | `scripts/audit_crossings.py`、Case 9、`docs/test-results/zero_violations.txt` | 已达成 |
+| A11 | 22 条规则全图 0 违规、电气完全等价 | 177 处文字 / 102 条导线 / 35 个元件本体 / 31 个电源地符号；28 个 NetLabel 中竖排 0 个、180° 仅 1 个（TIP 10 px 脚距例外）：`wire-text=0 / body-text=0 / text-text=0 / flag-graphic=0`、`U_detours=0 / jogs=0`、`netlabel_violations=0 / floating_flags=0`、`detached_labels=0 / orphan_flags=0 / dangling_stubs=0 / power_netlabels=0`、`island_labels=0 / flag_body_clashes=0 / crowded_components=0`、`pin_escape_cross=0 / near_endpoints=0`；D3/D4 移至 R1/R2 下方 y=900 水平反串，`NODE_A` 从 R1.2 竖直直下，无引脚走廊穿越；35 元件 / 86 引脚逐脚网表 0 差异；回归测试 9/9 通过 | `docs/test-results/zero_violations.txt`、`docs/images/full_zero_violations.png`、`python tests/run_all.py` | 已达成 |
+| A12 | 按网络所在侧摆放元件，消除可避免的交叉 | 元件放到其网络主干所在侧（D3/D4 在电桥下方、`NODE_A` 直下；U4A_INN 避开 U4A.4 引脚走廊），`pin_escape_cross=0 / near_endpoints=0`；消除 V_REF×BAL_MID 交叉后仅保留 2 处结构性跨网交叉（`(320,970) NODE_A×NODE_B`、`(470,970) U4A_INN×U4A_INP`），均无连接点、远离引脚走廊，按规则 4 人工复核保留；8 个 180° 倒置网络标签转正 7 个 | `scripts/audit_crossings.py`、Case 9、`docs/test-results/zero_violations.txt` | 已达成 |
 
-J_MIC 局部遮挡修复效果见 [`docs/images/jmic_after_clearance5.png`](docs/images/jmic_after_clearance5.png)；NODE_B / U4A_INN 由 U 形绕线改为 T 形连接的前后对比见 [`docs/images/nodeb_before.png`](docs/images/nodeb_before.png) 与 [`docs/images/nodeb_after_tbranch.png`](docs/images/nodeb_after_tbranch.png)；NODE_B 5 px 小弯改为直线后的效果见 [`docs/images/nodeb_after_nojog.png`](docs/images/nodeb_after_nojog.png)（对照 `nodeb_after_tbranch.png`）；电源/地全部符号化后的全图见 [`docs/images/full_after_netflags.png`](docs/images/full_after_netflags.png)；J1 与桥堆直连、标号贴回导线的局部效果见 [`docs/images/line_direct_connect.png`](docs/images/line_direct_connect.png)，最终全图见 [`docs/images/full_after_connect.png`](docs/images/full_after_connect.png)；规则 18/19 修复后的摘机回路直连与 RV_hook 接地符号避让见 [`docs/images/hook_after_rules1819.png`](docs/images/hook_after_rules1819.png)；21 条规则全图 0 违规的最终全图见 [`docs/images/full_zero_violations.png`](docs/images/full_zero_violations.png)；完整审计记录见 [`docs/test-results/zero_violations.txt`](docs/test-results/zero_violations.txt)、[`docs/test-results/rules1819.txt`](docs/test-results/rules1819.txt)、[`docs/test-results/clearance5.txt`](docs/test-results/clearance5.txt)、[`docs/test-results/topology.txt`](docs/test-results/topology.txt)、[`docs/test-results/power_flags.json`](docs/test-results/power_flags.json) 与 [`docs/test-results/connectivity.txt`](docs/test-results/connectivity.txt)。
+J_MIC 局部遮挡修复效果见 [`docs/images/jmic_after_clearance5.png`](docs/images/jmic_after_clearance5.png)；NODE_B / U4A_INN 由 U 形绕线改为 T 形连接的前后对比见 [`docs/images/nodeb_before.png`](docs/images/nodeb_before.png) 与 [`docs/images/nodeb_after_tbranch.png`](docs/images/nodeb_after_tbranch.png)；NODE_B 5 px 小弯改为直线后的效果见 [`docs/images/nodeb_after_nojog.png`](docs/images/nodeb_after_nojog.png)（对照 `nodeb_after_tbranch.png`）；电源/地全部符号化后的全图见 [`docs/images/full_after_netflags.png`](docs/images/full_after_netflags.png)；J1 与桥堆直连、标号贴回导线的局部效果见 [`docs/images/line_direct_connect.png`](docs/images/line_direct_connect.png)，最终全图见 [`docs/images/full_after_connect.png`](docs/images/full_after_connect.png)；规则 18/19 修复后的摘机回路直连与 RV_hook 接地符号避让见 [`docs/images/hook_after_rules1819.png`](docs/images/hook_after_rules1819.png)；22 条规则全图 0 违规的最终全图见 [`docs/images/full_zero_violations.png`](docs/images/full_zero_violations.png)；完整审计记录见 [`docs/test-results/zero_violations.txt`](docs/test-results/zero_violations.txt)、[`docs/test-results/rules1819.txt`](docs/test-results/rules1819.txt)、[`docs/test-results/clearance5.txt`](docs/test-results/clearance5.txt)、[`docs/test-results/topology.txt`](docs/test-results/topology.txt)、[`docs/test-results/power_flags.json`](docs/test-results/power_flags.json) 与 [`docs/test-results/connectivity.txt`](docs/test-results/connectivity.txt)。
 
 ```bash
 # 按 5 px 最小间距审计任意工程（0/0/0 为合格）
@@ -147,10 +149,10 @@ python scripts/audit_crossings.py text_dump.json --pins pins.json
 - 电源/地符号落点会改写所落导线的网络名，迁移符号前须校验同网；NetFlag 旋转 0/90/180/270 的 bbox 可按实测公式换算，密集区优先用旋转或移动元件属性避让，并复核逐脚网表。
 - 极端密集的排针区域 A* 可能被完全围堵，需要按 `SKILL.md` 的 `explicit` 显式通道或微调元件/属性位置处理（Case 3 演示该流程）。
 - 本仓库只做原理图源码级布线与审计，不含 PCB 自动布线。
-- 演示视频录制于规则 16/17 升级之前，画面展示的是规则 1–15 的对比流程；规则 16–21 及全图 0 违规的效果以最新预览图 `docs/images/full_zero_violations.png`、`docs/test-results/zero_violations.txt` 与 `python tests/run_all.py` 为准。
+- 演示视频录制于规则 16/17 升级之前，画面展示的是规则 1–15 的对比流程；规则 16–22 及全图 0 违规的效果以最新预览图 `docs/images/full_zero_violations.png`、`docs/test-results/zero_violations.txt` 与 `python tests/run_all.py` 为准。
 - **早期审计盲点已修复并清零**：早期 `clearance5.txt` 传入的几何文件缺少 `body`/`bodyBBox`，导致 `audit_text.py` 输出 `bodies=0`，规则 12 的「元件本体遮挡文字」检查实际被架空；现已修复脚本并补充 `__<flagId>` 电源/地符号图形本体检查。用完整几何夹具 `tests/fixtures/geom_rules1819.json` 对 `Schematic1/P1` 全图逐处清理后，六项审计全部归零、`_workbuddy` 全过程备份保留于 `.workbuddy/backups/P1.esch2.bak-ZERO-20261229-1851`（详见 `docs/test-results/zero_violations.txt`）。
-- **视觉拓扑优先于审计数字（规则 20/21）**：审计指标归零后仍需人工复核元件几何位置与所在侧。D3/D4 先由上下错位改为 y=1100 水平反串，但 `NODE_A` 竖直上升仍从 `R2.2(280,1030)` 旁 5 px 穿过（视觉上像切断 R2 引脚走线）；最终按用户反馈将两只稳压管移到 **R1/R2 下方 y=900**（`D4(180,900)`、`D3(260,900)`），形成 `AGND -- D4 -- CLAMP_MID -- D3 -- NODE_A` 水平反串链，`NODE_A` 从 `R1.2(280,970)` 竖直直下到 `D3.K(280,900)`，彻底消除引脚走廊穿越；同时把 `U4A_INN` 主干下移 1 px 避开 `U4A.4(520,920)` 5 px 走廊（备份 `.workbuddy/backups/P1.esch2.bak-D3D4`、`P1.esch2.bak-D3D4-BELOW`）。
-- **保留的 3 处结构性跨网交叉**：`(320,970) NODE_A×NODE_B`、`(455,970) U4A_INN×U4A_INP`、`(320,850) V_REF×BAL_MID` 均无连接点，由 `scripts/audit_crossings.py` 以 `crossings_review` 列出供人工复核；按规则 4 不强行绕远线，保留现状。
+- **视觉拓扑优先于审计数字（规则 20/21/22）**：审计指标归零后仍需人工复核元件几何位置与所在侧。D3/D4 先由上下错位改为 y=1100 水平反串，但 `NODE_A` 竖直上升仍从 `R2.2(280,1030)` 旁 5 px 穿过（视觉上像切断 R2 引脚走线）；最终按用户反馈将两只稳压管移到 **R1/R2 下方 y=900**（`D4(180,900)`、`D3(260,900)`），形成 `AGND -- D4 -- CLAMP_MID -- D3 -- NODE_A` 水平反串链，`NODE_A` 从 `R1.2(280,970)` 竖直直下到 `D3.K(280,900)`，彻底消除引脚走廊穿越；同时把 `U4A_INN` 主干下移 1 px 避开 `U4A.4(520,920)` 5 px 走廊（备份 `.workbuddy/backups/P1.esch2.bak-D3D4`、`P1.esch2.bak-D3D4-BELOW`）。
+- **保留的 2 处结构性跨网交叉**：`(320,970) NODE_A×NODE_B` 与 `(470,970) U4A_INN×U4A_INP` 均无连接点、距引脚 ≥5 px，由 `scripts/audit_crossings.py` 以 `crossings_review` 列出供人工复核；`V_REF×BAL_MID` 已通过下移 `R_bal1` 与重排 `V_REF` 主干消除；按规则 4 不强行绕远线，保留现状。**规则 22 倒置标签修复**：`TX_ANA`、`TX_AC`、`V_RX`、`NODE_B`×2、`U4A_INN`、`U4A_INP`、`TIP` 共 8 个 180° 标签全部改为正立或移到导线外侧（`U4A_INN` 主干右移至 x=470 腾出 `U4A_INP` 空间），仅 `TIP` 因 J1 引脚 1/2 间距 10 px 无法容纳 8 px 文字 + 5 px 间距而保留 180° 外置例外。
 
 
 

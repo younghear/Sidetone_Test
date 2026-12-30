@@ -1,43 +1,31 @@
-=== Sidetone_Test / Schematic1 / P1 全图 0 违规审计（21 条规则） ===
-baseline: .workbuddy/netlist_now.json ; live: .workbuddy/netlist_raw.json
-视觉/拓扑修正:
-- D3/D4 由上下错位 -> y=1100 水平反串 -> 最终移至 R1/R2 下方 y=900，
-  水平链 AGND -- D4.K | D4.A -- CLAMP_MID -- D3.A | D3.K -- NODE_A(280,970)，
-  NODE_A 从 R1.2 竖直直下到 D3.K，彻底消除 R2.2(280,1030) 处的 5 px 引脚走廊穿越。
-- U4A_INN 主干下移 1 px 至 y=926，消除 U4A.4(520,920) 引脚走廊 5 px 贴近。
-
---- 规则 12/13/19：文字、导线、元件本体、电源地符号图形间距 (clearance=5) ---
-texts=180 wires=106 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=67)
+Sidetone_Test / Schematic1 / P1 - 22 rules full audit (2026-12-30)
+================================================================
+NETLIST: components=35 pins=86 diffs=0
+NETLABEL_ORIENTATION: rot90=0 rot180=1 (exception: TIP at 10px TIP/RING pin pitch)
+  ROT180 ('TIP', 225, 460)
+--- Rules 12/13 (audit_text.py) ---
+texts=177 wires=102 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=60)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
-
---- 规则 14/15：U 形绕线与小弯 ---
-TOPOLOGY: wires=62 nets=23 length=4524.0 junctions=9 U_detours=0 jogs=0 saving=0.0
-
---- 规则 16：电源/地专用符号 ---
-power_nets=5 netflags=31 netlabels=31 netlabel_violations=0 floating_flags=0 ok=True
-
---- 规则 17：连通性、标号锚定、悬空 ---
-SUMMARY {"wires": 62, "netlabels": 31, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
+--- Rules 14/15 (audit_topology.py) ---
+TOPOLOGY: wires=59 nets=23 length=4509.0 junctions=6 U_detours=0 jogs=0 saving=0.0
+--- Rule 16 (audit_power_flags.py) ---
+power_nets=5 netflags=31 netlabels=28 netlabel_violations=0 floating_flags=0 ok=True
+--- Rule 17/22 (audit_connectivity.py) ---
+SUMMARY {"wires": 59, "netlabels": 28, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
 FLOATING_PINS: ['J1-3', 'J1-4', 'T1-5', 'T1-6']
 RESULT PASS
-
---- 规则 18/19：同模块信号孤岛、符号本体遮挡与拥挤 ---
+--- Rules 18/19 (audit_islands.py) ---
 sections=4 signal_nets=20 island_labels=0 flag_body_clashes=0 crowded_components=0
 RESULT PASS
-
---- 规则 21：元件所在侧与引脚走廊/交叉 ---
-CROSSINGS {"pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 3}
-  REVIEW_CROSSING [320, 970] NODE_A vs NODE_B  (结构性跨桥，无连接点，人工复核保留)
-  REVIEW_CROSSING [455, 970] U4A_INN vs U4A_INP (运放输入/反馈交叉，人工复核保留)
-  REVIEW_CROSSING [320, 850] V_REF vs BAL_MID   (基准与平衡网络交叉，人工复核保留)
+--- Rule 21 (audit_crossings.py) ---
+CROSSINGS {"pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 2}
+  REVIEW_CROSSING [470, 970] U4A_INN vs U4A_INP
+  REVIEW_CROSSING [320, 970] NODE_A vs NODE_B
 RESULT PASS
-
---- 逐脚网表等价（相对基线） ---
-components=35 pins=86 diffs=0
---- 回归测试 ---
+--- Regression tests ---
 PASS case9: parts placed on the correct side, no pin-escape crossings
 ======================================================================
 ALL 9 CASES PASSED
