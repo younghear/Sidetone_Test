@@ -48,6 +48,11 @@ def main():
     dup['items'].append({'primitiveId': 'n2', 'type': 'NetLabel', 'net': 'BRIDGE_DC',
                          'x': 130, 'y': 150,
                          'bbox': {'minX': 130, 'maxX': 170, 'minY': 150, 'maxY': 158}})
+    # Two physically disconnected wires carrying the same net -> rule 18 island
+    dup['items'].extend([
+        {'primitiveId': 'w1', 'type': 'Wire', 'net': 'BRIDGE_DC', 'line': [[120, 110], [180, 110]]},
+        {'primitiveId': 'w2', 'type': 'Wire', 'net': 'BRIDGE_DC', 'line': [[120, 150], [180, 150]]},
+    ])
     bad_a = audit(dup, GEOM, 5.0)
     assert bad_a['summary']['island_labels'] >= 1, bad_a['summary']
 

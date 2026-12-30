@@ -84,22 +84,105 @@ def audit(dump, geom, clearance=5.0):
     labels = [e for e in dump.get('items', []) if e.get('type') == 'NetLabel']
     flags = [e for e in dump.get('items', []) if e.get('type') == 'NetFlag']
 
+    # Infer the 2x2 module grid from the widest empty gaps between component bodies:
+    # y_split = widest vertical gap (separates upper/lower functional rows),
+    # x_split = widest horizontal gap among upper-row bodies (separates left/right columns).
+    # Nearest-title Euclidean distance misassigns labels near a column boundary.
+    def widest_gap(intervals):
+        best, split = 0.0, None
+        for (_, lo), (hi, _) in zip(intervals, intervals[1:]):
+            if hi - lo > best:
+                best, split = hi - lo, (lo + hi) / 2
+        return split
+
+    y_split = widest_gap(sorted((b[1], b[3]) for b in bodies.values()))
+    upper = [b for b in bodies.values() if (b[1] + b[3]) / 2 > (y_split or 0)]
+    x_split = widest_gap(sorted((b[0], b[2]) for b in upper))
+    cell_title = {}
+    for sx, sy, title in sections:
+        cell_title[(sx >= x_split if x_split is not None else False,
+                    sy >= y_split if y_split is not None else False)] = title
+
     def zone_of(x, y):
         if not sections:
             return 'ALL'
-        sx, sy, title = min(sections, key=lambda s: math.hypot(s[0] - x, s[1] - y))
-        return title
+        key = (x >= x_split if x_split is not None else False,
+               y >= y_split if y_split is not None else False)
+        return cell_title.get(key,
+                              min(sections, key=lambda s: math.hypot(s[0] - x, s[1] - y))[2])
 
-    # Rule 18: same signal net appearing as >=2 NetLabels in one functional zone
-    zones = {}
+    # Rule 18: same signal net appearing as >=2 NetLabels in *physically disconnected*
+    # wire components inside one functional zone.  JLCEDA stores `net` per wire object,
+    # so every wire segment needs an anchored NetLabel to keep its name even after the
+    # segments are joined by real wires.  Labels on physically connected wires are
+    # therefore legitimate; only disconnected same-name label islands fail.
+    wires = [e for e in dump.get('items', []) if e.get('type') == 'Wire' and e.get('line')]
+
+    def on_seg(p, a, b, tol=0.65):
+        x, y = p
+        (x1, y1), (x2, y2) = a, b
+        if abs(x1 - x2) < 1e-6:
+            return abs(x - x1) <= tol and min(y1, y2) - tol <= y <= max(y1, y2) + tol
+        if abs(y1 - y2) < 1e-6:
+            return abs(y - y1) <= tol and min(x1, x2) - tol <= x <= max(x1, x2) + tol
+        return False
+
+    parent = list(range(len(wires)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def wires_touch(w1, w2):
+        pts1 = w1['line']
+        pts2 = w2['line']
+        return (any(on_seg(p, a, b)
+                    for p in pts1 for a, b in zip(w2['line'], w2['line'][1:])) or
+                any(on_seg(p, a, b)
+                    for p in pts2 for a, b in zip(w1['line'], w1['line'][1:])))
+
+    for i in range(len(wires)):
+        for j in range(i + 1, len(wires)):
+            if wires[i].get('net') != wires[j].get('net'):
+                continue
+            if wires_touch(wires[i], wires[j]):
+                ra, rb = find(i), find(j)
+                if ra != rb:
+                    parent[rb] = ra
+
+    def label_comp(e):
+        x, y = e.get('x'), e.get('y')
+        if x is None or y is None:
+            return None
+        # a NetLabel's anchor lies on its parent wire (or within 2 px of it)
+        for i, w in enumerate(wires):
+            if w.get('primitiveId') == e.get('parentId'):
+                return find(i)
+        best = None
+        for i, w in enumerate(wires):
+            if w.get('net') != e.get('net'):
+                continue
+            if any(on_seg((x, y), a, b, 2.0)
+                   for a, b in zip(w['line'], w['line'][1:])):
+                return find(i)
+        return None
+
+    groups = {}
     for e in labels:
         net = str(e.get('net', ''))
         if is_power(net) or e.get('x') is None:
             continue
         z = zone_of(e['x'], e['y'])
-        zones.setdefault((z, net), []).append((e['primitiveId'], e['x'], e['y']))
-    islands = [{'zone': z, 'net': net, 'labels': pts}
-               for (z, net), pts in sorted(zones.items()) if len(pts) >= 2]
+        groups.setdefault((z, net), []).append(
+            (label_comp(e), e['primitiveId'], e['x'], e['y']))
+    islands = []
+    for (z, net), entries in sorted(groups.items()):
+        comps = {c for c, *_ in entries if c is not None}
+        if len(comps) >= 2:
+            islands.append({'zone': z, 'net': net,
+                            'labels': [(pid, x, y) for _, pid, x, y in entries]})
 
     # Rule 19: flag glyph / name text clearance from component bodies
     clashes = []
@@ -127,7 +210,7 @@ def audit(dump, geom, clearance=5.0):
             crowded.append({'body_ref': ref, 'flags': near})
     ok = not (islands or clashes or crowded)
     return {
-        'summary': {'sections': len(sections), 'signal_labels': len(zones),
+        'summary': {'sections': len(sections), 'signal_labels': len(groups),
                     'island_labels': len(islands), 'flag_body_clashes': len(clashes),
                     'crowded_components': len(crowded), 'clearance_px': clearance,
                     'ok': ok},

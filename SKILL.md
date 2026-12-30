@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), one continuous directly-wired signal loop per functional block with no same-name NetLabel islands, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers whose glyph AND name text keep 5 px from every component body, module groups kept together. Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\", \"同名标签孤岛\", \"回路直连\", \"接地符号遮挡\", \"符号本体间距\", \"单点接地\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), one continuous directly-wired signal loop per functional block with no same-name NetLabel islands, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers whose glyph AND name text keep 5 px from every component body, module groups kept together, plus visual topology review (audit-zero is not enough: reposition parts so series/anti-series chains read as straight direct connections instead of detoured wires). Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\", \"同名标签孤岛\", \"回路直连\", \"接地符号遮挡\", \"符号本体间距\", \"单点接地\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 19 rules (condensed)
+## The 20 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -127,6 +127,23 @@ These are the acceptance criteria. Every routing decision must be justified agai
     at a **wire endpoint** (a mid-wire flag silently leaves the net as `$1Nxxxx`). Two flags for
     the same part are acceptable only if both clear the body by ≥5 px and do not crowd each other.
     `scripts/audit_islands.py` and `scripts/audit_text.py` (flag-graphic check) enforce this rule.
+20. **Zero audit violations is necessary but NOT sufficient — visually review component placement
+    and re-position parts when the wiring shape is unnatural.** Scripts check clearance,
+    topology and connectivity, but cannot judge whether two series/anti-series parts (e.g. a
+    clamp diode pair `D3`/`D4`, a bridge, a resistor divider) are placed so that their shared
+    node needs a U-shaped or S-shaped detour around them. Before declaring done, render the
+    full sheet AND zoom into every multi-part local loop: if a shared net loops around a part
+    or two parts of one series chain are stacked offset instead of facing each other, **move /
+    rotate the components** (`sch_SourcePrimitiveComponent.update({...ID, primitiveId, x, y,
+    rotation, mirror})`, then move their `Designator`/`Name` attributes and all attached wires,
+    NetLabels and NetFlags by the same delta) so the chain reads as one straight horizontal or
+    vertical line with a short direct connection between facing pins. Re-run the full netlist
+    diff and all audits after moving parts: EDA wire absorption can truncate overlapping wires
+    and auto-generate rotated NetLabels (`rotation: 90`), so verify the final dump. When a
+    pin sits inside a long straight segment, add a **colinear vertex** at that pin coordinate
+    in the wire polyline — JLCEDA only connects pins at polyline endpoints / bend points.
+    Feedback such as "明显应该调整 XXX 的位置" always means: fix the component geometry
+    first, not the wire workaround.
 
 ## Workflow
 

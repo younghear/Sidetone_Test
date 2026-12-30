@@ -1,0 +1,33 @@
+=== Sidetone_Test / Schematic1 / P1 全图 0 违规审计（19 条规则） ===
+baseline: .workbuddy/netlist_now.json ; live: .workbuddy/netlist_raw.json
+视觉修正: D3/D4 由上下错位改为 y=1100 水平反串（NODE_A -> D3.K | D3.A -- CLAMP_MID -- D4.A | D4.K -> AGND）；
+          NODE_A 主干由 U 形绕行改为 (275,1100)->(275,970)->(280,970)->(400,970) 直线分支。
+
+--- 规则 12/13/19：文字、导线、元件本体、电源地符号图形间距 (clearance=5) ---
+texts=180 wires=107 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=67)
+  real overlaps: wire-text=0 body-text=0 text-text=0
+  by kind (wire): {}
+  by kind (body): {}
+
+--- 规则 14/15：U 形绕线与小弯 ---
+TOPOLOGY: wires=62 nets=23 length=4633.0 junctions=9 U_detours=0 jogs=0 saving=0.0
+
+--- 规则 16：电源/地专用符号 ---
+power_nets=5 netflags=31 netlabels=31 netlabel_violations=0 floating_flags=0 ok=True
+
+--- 规则 17：连通性、标号锚定、悬空 ---
+SUMMARY {"wires": 62, "netlabels": 31, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
+FLOATING_PINS: ['J1-3', 'J1-4', 'T1-5', 'T1-6']
+RESULT PASS
+
+--- 规则 18/19：同模块信号孤岛、符号本体遮挡与拥挤 ---
+sections=4 signal_nets=20 island_labels=0 flag_body_clashes=0 crowded_components=0
+RESULT PASS
+
+--- 逐脚网表等价（相对基线） ---
+components=35 pins=86 diffs=0
+--- 回归测试 ---
+PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
+======================================================================
+ALL 8 CASES PASSED

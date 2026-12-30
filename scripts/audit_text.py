@@ -238,6 +238,8 @@ def audit(dump, geom, clearance=DEFAULT_CLEARANCE, text_gap=None):
         for p in g.get('pins', ()) or ():
             if isinstance(p, dict):
                 pts.add((round(p['x'], 2), round(p['y'], 2)))
+            elif isinstance(p, (list, tuple)) and len(p) == 2:
+                pts.add((round(float(p[0]), 2), round(float(p[1]), 2)))
             elif isinstance(p, (list, tuple)) and len(p) >= 3:
                 pts.add((round(p[1], 2), round(p[2], 2)))
         pin_pts_by_comp[str(cpid)] = pts
