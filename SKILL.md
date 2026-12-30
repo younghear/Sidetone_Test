@@ -1,6 +1,6 @@
 ---
 name: schematic-routing-rules
-description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), one continuous directly-wired signal loop per functional block with no same-name NetLabel islands, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers whose glyph AND name text keep 5 px from every component body, module groups kept together, plus visual topology review (audit-zero is not enough: reposition parts so series/anti-series chains read as straight direct connections instead of detoured wires). Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\", \"同名标签孤岛\", \"回路直连\", \"接地符号遮挡\", \"符号本体间距\", \"单点接地\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
+description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创EDA 专业版) so it obeys readable-wiring rules: no wire over a symbol or pin, no wire or component over or touching silkscreen/designator/value/net-label/net-flag/comment text (minimum 5 px clearance), no touching or overlapping silkscreen labels (minimum 5 px gap), minimal connection points and bends via T-junction tree routing (no U-shaped detours, no small 5 px jogs — translate a component or align the trunk to make straight connections), short local routes, orthogonal right-angle wiring, direct wire connection for connectable pins within the same module (NetLabels must be anchored on their own wires, never displaced far away; unused pins explicitly marked NC), one continuous directly-wired signal loop per functional block with no same-name NetLabel islands, power/GND (ACC/VCC/GND) via dedicated power/ground circuit symbols instead of net numbers whose glyph AND name text keep 5 px from every component body, module groups kept together, plus visual topology review (audit-zero is not enough: reposition parts to the correct side of existing trunks so series/anti-series chains read as straight direct connections with no pin-escape crossings or avoidable wire crossings). Also covers the full CLI workflow: dump component geometry and text bounding boxes, plan a layout, route with an A* orthogonal router that avoids text boxes, merge overlapping wires, write back through the CLI, verify the netlist against the truth netlist, audit text occlusion, topology, power/ground symbols, connectivity and geometry, render a preview and back up before writing. Trigger on: \"原理图布线\", \"优化连线\", \"重新布线\", \"schematic routing\", \"自动布线\", \"schematic cleanliness\", \"整理原理图走线\", \"clean up schematic wires\", \"丝印遮挡\", \"标号遮挡\", \"T形连接\", \"减少连接点\", \"绕线优化\", \"小弯\", \"直线连接\", \"调整元件位置\", \"电源符号\", \"地符号\", \"ACC\", \"GND\", \"网络号\", \"悬空\", \"直接连接\", \"标号贴回导线\", \"NC\", \"同名标签孤岛\", \"回路直连\", \"接地符号遮挡\", \"符号本体间距\", \"单点接地\", \"线交叉\", \"避免交叉\", \"元件位置不对\", \"引脚走线穿过\". Companion: easyeda-cli skill (CLI discovery and `doc` query). This skill is the \"what good routing looks like + how to do it reliably\" layer on top of that."
 ---
 
 # Schematic Routing Rules (JLCEDA / EasyEDA Pro)
@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 20 rules (condensed)
+## The 21 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -144,6 +144,19 @@ These are the acceptance criteria. Every routing decision must be justified agai
     in the wire polyline — JLCEDA only connects pins at polyline endpoints / bend points.
     Feedback such as "明显应该调整 XXX 的位置" always means: fix the component geometry
     first, not the wire workaround.
+21. **Place components on the side of the existing trunks their net already occupies, so no
+    foreign wire cuts a pin escape or crosses a local loop.** Rule 20 fixes *which* parts face
+    each other; rule 21 fixes *which side* of the surrounding wiring they belong on. Before
+    moving a part, trace every net wire in its corridor: if the part's pin escape would force a
+    foreign-net wire to pass within `clearance` (5 px) of a connected pin, or would create an
+    avoidable wire crossing, move the part **below / above / to the other side** of that wire
+    instead of squeezing a wire through a 5 px gap. Classic case: a clamp diode pair above a
+    bridge forces `NODE_A` to climb through the `R2.2 → NODE_B` pin escape (visual cut at
+    `280,1030` even though clearance scripts pass); placing the pair **below `R1/R2`** lets
+    `NODE_A` drop straight down from `R1.2` with zero crossing. `scripts/audit_crossings.py`
+    checks `pin_escape_cross = 0` and `near_endpoints = 0`, and lists structural cross-net
+    intersections (`crossings_review`) for human judgment under rule 4 (document any unavoidable
+    ones rather than silently ignoring them).
 
 ## Workflow
 
@@ -332,6 +345,13 @@ pre-existing baseline noise on this project; anything else is a real error.
     extend the stub outward and place the flag at the free endpoint, then delete the auto-created
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
+3f. **Crossing / pin-escape audit (rule 21)** — run
+    `scripts/audit_crossings.py text_dump.json --pins pins.json`.
+    Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
+    5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
+    to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
+    Review any `crossings_review` entries: eliminate avoidable ones by moving parts, and
+    document structural ones that must remain.
 4. **Render** — `renderRegion({...ID, region, width, format:"png"})`; the PNG is RGBA
    with a transparent background, composite it on white before viewing. Zoom the editor
    with `eda.dmt_EditorControl.zoomToAllPrimitives()`.
@@ -483,6 +503,9 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
+- `scripts/audit_crossings.py` — rule 21 audit: foreign-net wire intruding into a component's
+  pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
+  intersections reported for human review.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
   work, plus the failure modes seen on this project.
 
@@ -495,6 +518,7 @@ python scripts/audit_topology.py text_dump.json                       # rules 14
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
+python scripts/audit_crossings.py text_dump.json --pins pins.json               # rule 21 side placement / crossing
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}

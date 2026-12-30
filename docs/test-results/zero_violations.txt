@@ -1,17 +1,20 @@
-=== Sidetone_Test / Schematic1 / P1 全图 0 违规审计（19 条规则） ===
+=== Sidetone_Test / Schematic1 / P1 全图 0 违规审计（21 条规则） ===
 baseline: .workbuddy/netlist_now.json ; live: .workbuddy/netlist_raw.json
-视觉修正: D3/D4 由上下错位改为 y=1100 水平反串（NODE_A -> D3.K | D3.A -- CLAMP_MID -- D4.A | D4.K -> AGND）；
-          NODE_A 主干由 U 形绕行改为 (275,1100)->(275,970)->(280,970)->(400,970) 直线分支。
+视觉/拓扑修正:
+- D3/D4 由上下错位 -> y=1100 水平反串 -> 最终移至 R1/R2 下方 y=900，
+  水平链 AGND -- D4.K | D4.A -- CLAMP_MID -- D3.A | D3.K -- NODE_A(280,970)，
+  NODE_A 从 R1.2 竖直直下到 D3.K，彻底消除 R2.2(280,1030) 处的 5 px 引脚走廊穿越。
+- U4A_INN 主干下移 1 px 至 y=926，消除 U4A.4(520,920) 引脚走廊 5 px 贴近。
 
 --- 规则 12/13/19：文字、导线、元件本体、电源地符号图形间距 (clearance=5) ---
-texts=180 wires=107 bodies=35 clearance=5.0 text_gap=5.0
+texts=180 wires=106 bodies=35 clearance=5.0 text_gap=5.0
 VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=67)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
 
 --- 规则 14/15：U 形绕线与小弯 ---
-TOPOLOGY: wires=62 nets=23 length=4633.0 junctions=9 U_detours=0 jogs=0 saving=0.0
+TOPOLOGY: wires=62 nets=23 length=4524.0 junctions=9 U_detours=0 jogs=0 saving=0.0
 
 --- 规则 16：电源/地专用符号 ---
 power_nets=5 netflags=31 netlabels=31 netlabel_violations=0 floating_flags=0 ok=True
@@ -25,9 +28,16 @@ RESULT PASS
 sections=4 signal_nets=20 island_labels=0 flag_body_clashes=0 crowded_components=0
 RESULT PASS
 
+--- 规则 21：元件所在侧与引脚走廊/交叉 ---
+CROSSINGS {"pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 3}
+  REVIEW_CROSSING [320, 970] NODE_A vs NODE_B  (结构性跨桥，无连接点，人工复核保留)
+  REVIEW_CROSSING [455, 970] U4A_INN vs U4A_INP (运放输入/反馈交叉，人工复核保留)
+  REVIEW_CROSSING [320, 850] V_REF vs BAL_MID   (基准与平衡网络交叉，人工复核保留)
+RESULT PASS
+
 --- 逐脚网表等价（相对基线） ---
 components=35 pins=86 diffs=0
 --- 回归测试 ---
-PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
+PASS case9: parts placed on the correct side, no pin-escape crossings
 ======================================================================
-ALL 8 CASES PASSED
+ALL 9 CASES PASSED
