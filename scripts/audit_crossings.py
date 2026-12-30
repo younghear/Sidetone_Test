@@ -59,6 +59,24 @@ def proper_cross(a, b, c, d):
     return None
 
 
+def lead_cross_point(p, q, a, b):
+    """Crossing of a pin's escape lead (p=pin, q=body-edge end) by a foreign wire.
+
+    Besides a strict interior crossing, also catches a wire passing through the
+    body-side end q (a wire grazing the symbol body edge across the pin lead).
+    """
+    hit = proper_cross(p, q, a, b)
+    if hit:
+        return hit
+    if a[0] == b[0] and q[0] == a[0] and p[1] == q[1] and \
+       min(a[1], b[1]) < q[1] < max(a[1], b[1]):
+        return q
+    if a[1] == b[1] and q[1] == a[1] and p[0] == q[0] and \
+       min(a[0], b[0]) < q[0] < max(a[0], b[0]):
+        return q
+    return None
+
+
 def body_rect_of(g):
     """Return (minX, minY, maxX, maxY) from raw CLI geom or normalized fixture."""
     if not isinstance(g, dict):
@@ -146,6 +164,36 @@ def branch_swap_hint(pt, segs, bodies, radius=120.0):
                       'on one side of the trunk, then verify netlist equivalence'}
 
 
+def trunk_detour_hint(pt, segs, bodies, radius=140.0):
+    """Rule 26: before accepting a crossing, list clear horizontal bands outside
+    the local component cluster where the horizontal trunk could be rerouted."""
+    cx, cy = pt
+    trunk = None
+    for net, a, b, wid in segs:
+        if a[1] == b[1] and abs(a[1] - cy) < 0.6 and \
+           min(a[0], b[0]) <= cx <= max(a[0], b[0]):
+            trunk = (net, a, b)
+            break
+    if not trunk:
+        return None
+    lo, hi = min(trunk[1][0], trunk[2][0]), max(trunk[1][0], trunk[2][0])
+    nearby = []
+    for ref, rect in bodies.items():
+        if rect[2] >= lo - radius and rect[0] <= hi + radius and \
+           rect[3] >= cy - radius and rect[1] <= cy + radius:
+            nearby.append(rect)
+    bands = []
+    if nearby:
+        for y in (min(r[1] for r in nearby) - 11, max(r[3] for r in nearby) + 11):
+            if all(y < r[1] - 5 or y > r[3] + 5 for r in nearby):
+                bands.append(round(y, 1))
+    return {'trunk_net': trunk[0], 'clear_bands': sorted(set(bands)),
+            'advice': 'rule 26: before accepting a crossing, try rerouting the whole '
+                      'horizontal trunk into a clear band outside the opposing branch '
+                      'group (keep >=5 px from flag graphics and text), then verify '
+                      'netlist equivalence'}
+
+
 def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
     items = dump.get('items', [])
     wires = [e for e in items if e.get('type') == 'Wire' and e.get('line')]
@@ -202,6 +250,67 @@ def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
             body_cross.append({'component': ref, 'net': net, 'wire': wid[:8] if wid else None,
                                'segment': [list(a), list(b)], 'depth': depth})
 
+    # Rule 25: a foreign wire must not graze a component body (within clearance)
+    # nor cross the external pin escape lead of a 2-pin discrete part.
+    body_graze = []
+    lead_cross = []
+    pin_nets = {}
+    if pins_doc:
+        pins = pins_doc.get('value', pins_doc) if isinstance(pins_doc, dict) else pins_doc
+        for c in pins.get('comps', ()):
+            for p in c.get('pins', ()):
+                pin_nets[(c['designator'], p['num'])] = net_of_pin((p['x'], p['y']))
+
+    for net, a, b, wid in segs:
+        for ref, rect in bodies.items():
+            x0, y0, x1, y1 = rect
+            own = [n for (r, _), n in pin_nets.items() if r == ref and n == net]
+            if own:
+                continue
+            # exact distance from orthogonal segment to rectangle
+            if a[0] == b[0]:
+                x = a[0]
+                lo, hi = min(a[1], b[1]), max(a[1], b[1])
+                dx = 0.0 if x0 <= x <= x1 else min(abs(x - x0), abs(x - x1))
+                dy = 0.0 if lo < y1 and hi > y0 else min(abs(lo - y1), abs(y0 - hi))
+            else:
+                y = a[1]
+                lo, hi = min(a[0], b[0]), max(a[0], b[0])
+                dy = 0.0 if y0 <= y <= y1 else min(abs(y - y0), abs(y - y1))
+                dx = 0.0 if lo < x1 and hi > x0 else min(abs(lo - x1), abs(x0 - hi))
+            gap = math.hypot(dx, dy)
+            if gap < clearance - 1e-6:
+                body_graze.append({'component': ref, 'net': net,
+                                   'wire': wid[:8] if wid else None,
+                                   'segment': [list(a), list(b)],
+                                   'gap': round(gap, 2)})
+
+    for ref in bodies:
+        pins = comp_pins.get(ref, [])
+        if len(pins) != 2:
+            continue
+        rect = bodies[ref]
+        x0, y0, x1, y1 = rect
+        for pno, p in pins:
+            pnet = pin_nets.get((ref, pno))
+            if not pnet:
+                continue
+            cx = min(max(p[0], x0), x1)
+            cy = min(max(p[1], y0), y1)
+            if (cx, cy) == p:
+                continue
+            if math.hypot(p[0] - cx, p[1] - cy) > 15.0:
+                continue
+            for net, a, b, wid in segs:
+                if net == pnet:
+                    continue
+                hit = lead_cross_point(p, (cx, cy), a, b)
+                if hit:
+                    lead_cross.append({'component': ref, 'pin': f'{ref}-{pno}',
+                                       'net': pnet, 'foreign_net': net,
+                                       'point': list(hit), 'lead': [list(p), [cx, cy]],
+                                       'wire': wid[:8] if wid else None})
+
     pin_cross = []
     for name, pt in pin_pts:
         # connected pins: at least one same-net wire passes through the pin
@@ -248,19 +357,23 @@ def audit(dump, pins_doc=None, geom_doc=None, clearance=5.0):
             seen.add(k)
             c['plan'] = crossing_plan(tuple(c['point']), segs, pin_pts)
             c['swap_hint'] = branch_swap_hint(tuple(c['point']), segs, bodies)
+            c['detour_hint'] = trunk_detour_hint(tuple(c['point']), segs, bodies)
             uniq.append(c)
 
     summary = {
-        'wire_body_cross': len(body_cross),
+        'wire_body_cross': len(body_cross) + len(body_graze),
+        'wire_lead_cross': len(lead_cross),
         'pin_escape_cross': len(pin_cross),
         'near_endpoints': len(near),
         'crossings_review': len(uniq),
     }
     passed = (summary['wire_body_cross'] == 0 and
+              summary['wire_lead_cross'] == 0 and
               summary['pin_escape_cross'] == 0 and
               summary['near_endpoints'] == 0)
     return {'summary': summary, 'passed': passed,
-            'wire_body_cross': body_cross,
+            'wire_body_cross': body_cross + body_graze,
+            'wire_lead_cross': lead_cross,
             'pin_escape_cross': pin_cross, 'near_endpoints': near,
             'crossings': uniq}
 
@@ -285,7 +398,10 @@ def main():
     print('CROSSINGS', json.dumps(rep['summary'], ensure_ascii=False))
     for x in rep['wire_body_cross']:
         print('  WIRE_BODY_CROSS', x['component'], x['net'], x['segment'],
-              'depth=%.2f' % x['depth'])
+              'depth=%.2f' % x.get('depth', 0), 'gap=%.2f' % x.get('gap', 0))
+    for x in rep['wire_lead_cross']:
+        print('  WIRE_LEAD_CROSS', x['component'], x['pin'], x['net'],
+              'vs', x['foreign_net'], 'at', x['point'], 'lead', x['lead'])
     for x in rep['pin_escape_cross']:
         print('  PIN_ESCAPE_CROSS', x['pin'], x['net'], 'vs', x['foreign_net'],
               x['point'], 'gap=%.2f' % x['gap'])
@@ -303,6 +419,10 @@ def main():
             lo = [p['ref'] for p in hint['lower_parts']]
             print('  BRANCH_SWAP_HINT trunk=%s branch=%s upper=%s lower=%s'
                   % (hint['trunk_net'], hint['branch_net'], up, lo))
+        det = x.get('detour_hint')
+        if det:
+            print('  TRUNK_DETOUR_HINT trunk=%s clear_bands=%s'
+                  % (det['trunk_net'], det['clear_bands']))
     print('RESULT', 'PASS' if rep['passed'] else 'FAIL')
     return 0 if rep['passed'] else 1
 

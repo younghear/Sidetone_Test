@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CASES = ['case1_audit_text.py', 'case2_merge_verify.py', 'case3_route.py',
          'case4_topology.py', 'case5_jog.py', 'case6_power_flags.py',
          'case7_connectivity.py', 'case8_rules1819.py', 'case9_crossings.py',
-         'case10_wire_body.py', 'case11_branch_swap.py']
+         'case10_wire_body.py', 'case11_branch_swap.py', 'case12_lead_cross.py']
 
 for case in CASES:
     print('=' * 70)
@@ -22,4 +22,4 @@ for case in CASES:
         print('FAILED:', case, 'exit', r.returncode)
         raise SystemExit(r.returncode)
 print('=' * 70)
-print('ALL 11 CASES PASSED')
+print('ALL 12 CASES PASSED')

@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 24 rules (condensed)
+## The 26 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -208,6 +208,34 @@ These are the acceptance criteria. Every routing decision must be justified agai
     for every remaining structural crossing; `tests/case11_branch_swap.py` verifies
     the hint on the old layout and 0 crossings after the swap.
 
+25. **Never graze a symbol body or cut through a component's pin escape lead
+    (5 px body exclusion + lead-cross hard fail).** A wire running exactly along a
+    body edge (gap 0 px), or crossing the short external lead between a 2-pin
+    discrete part's body edge and its pin, is visually an occlusion even when the
+    wire does not "penetrate" the body interior. Move the component into a clear
+    corridor (attributes + attached wires together) instead of squeezing a wire
+    through a 10 px lead gap: in this sheet the `U4A_INP` trunk at `x=430`
+    grazed `R5`'s right body edge (`x=430`) and cut through `R5-2`'s escape lead
+    `(430,930)→(440,930)`; moving `R5` from `y=930` to `y=870` and rerouting
+    `NODE_B`, `U4A_INN` and `V_REF` cleared the entire corridor without changing
+    the netlist. `scripts/audit_crossings.py --geom` now hard-fails
+    `wire_body_cross` (interior penetration **or** body graze < 5 px) and
+    `wire_lead_cross > 0`; `tests/case12_lead_cross.py` reproduces both the
+    defect and the fix.
+
+26. **Before accepting a crossing, try rerouting the whole horizontal trunk
+    around the opposing branch group (trunk detour).** A crossing labelled
+    "structural" after branch swapping may still be avoidable by moving the
+    trunk into a clear band outside the entire opposing group (components,
+    power/ground flags and text), keeping ≥5 px clearance from every symbol
+    graphic. In this sheet `V_REF` horizontal at `y=865` crossed `BAL_MID`
+    vertical at `(320,865)`; instead of accepting it, the `V_REF` trunk was
+    rerouted to `y=735` (11 px below the `R_bal2`/`C_bal` AGND flag graphics),
+    stepping right to `x=190` first to avoid `C_b`'s body, reducing
+    `crossings_review` in the bias area 1 → 0. `scripts/audit_crossings.py`
+    emits `TRUNK_DETOUR_HINT` with `clear_bands` for every crossing; only after
+    that band search fails may a crossing be documented under rule 4.
+
 ## Workflow
 
 Work on one schematic page at a time. The CLI session is stateful; pass the same session
@@ -396,7 +424,7 @@ pre-existing baseline noise on this project; anything else is a real error.
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
 3f. **Crossing / pin-escape audit (rule 21)** — run
-    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24).
+    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24/25/26).
     Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
     5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
     to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
@@ -553,7 +581,7 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
-- `scripts/audit_crossings.py` — rules 1/21/23/24 audit: wire over symbol body and foreign-net wire intruding into a component's
+- `scripts/audit_crossings.py` — rules 1/21/23/24/25/26 audit: wire over symbol body and foreign-net wire intruding into a component's
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
   intersections reported for human review.
 - `references/eda-api.md` — the CLI calls and argument shapes that were verified to
@@ -568,7 +596,7 @@ python scripts/audit_topology.py text_dump.json                       # rules 14
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
-python scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json  # rules 1/21/23/24 body, crossing & branch-swap hint
+python scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26 body, lead, crossing & detour hint
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}
