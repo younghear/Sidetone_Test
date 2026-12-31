@@ -8,7 +8,7 @@ description: "Re-layout and re-route a JLCEDA / EasyEDA Pro schematic (嘉立创
 Re-layout and re-route a schematic so it reads well and is electrically identical to the
 original netlist. Built from a real 79-component / 78-net PSTN telephone schematic project.
 
-## The 27 rules (condensed)
+## The 29 rules (condensed)
 
 These are the acceptance criteria. Every routing decision must be justified against them.
 
@@ -259,6 +259,36 @@ These are the acceptance criteria. Every routing decision must be justified agai
     `tests/case13_upstream_place.py` reproduces the old crossing and the clean
     upper-group layout.
 
+28. **Align collinear multi-pin nets into one straight trunk (no end jogs).**
+    When a net joins three or more pins along an apparent horizontal or vertical
+    line, do not accept a trunk whose two ends dog-leg down/up to reach misaligned
+    parts. Translate the end components (with their `Designator`/`Name` attributes,
+    attached wires, NetLabels and power/ground flags) onto the trunk coordinate so
+    all pins are collinear, then draw one straight wire with explicit T vertices
+    at the intermediate pins. In this sheet `NODE_B` originally had `R2-2` at
+    `(280,900)`, `R_bal1-1` at `(320,930)` and `R5-1` at `(400,870)`, forcing two
+    end jogs on `y=930`; moving `R2` to `(260,930)` and `R5` to `(420,930)` made
+    `NODE_B` a single straight wire `[[280,930],[320,930],[400,930]]` with a T
+    vertex at `(320,930)`. Prefer this over any wire detour; verify `jogs = 0`
+    and total wire length decrease. `tests/case14_straighten.py` reproduces the
+    old two-corner jog and the straight positive layout.
+
+29. **Re-orient / reposition a series part so both pins connect by straight lines
+    instead of a U-shaped approach.** When a resistor or diode sits between an
+    upper supply/reference trunk and a lower op-amp input, rotate (e.g. 180°) and
+    translate the part so its two pins align directly with the two neighbouring
+    trunks, then let the supply trunk descend straight to pin 1 and the signal
+    trunk pass straight through pin 2. In this sheet rotating `R4` 180° and
+    moving it to `(460,1010)` let `V_REF` descend straight along `x=460` to
+    `R4-1 (460,1030)` and `R4-2 (460,990)` rise straight to the horizontal
+    `U4A_INP` line `y=970`, cutting the old four-corner approach
+    `[[390,1065],[490,1065],[490,960],[445,960],[445,930],[435,930]]` down to a
+    single corner. Move `Designator`/`Name` attributes together with the part,
+    and use a NET attribute's `align` (`LEFT_TOP` / `RIGHT_BOTTOM`) plus anchor
+    position along its own wire to keep ≥5 px from pin numbers and symbol bodies
+    (rule 12/13) without detaching labels (rule 17). Verify the pin-by-pin
+    netlist after every repositioning.
+
 ## Workflow
 
 Work on one schematic page at a time. The CLI session is stateful; pass the same session
@@ -447,7 +477,7 @@ pre-existing baseline noise on this project; anything else is a real error.
     power NetLabel (`removeNetLabel`) and re-verify that the pin-by-pin netlist did not fall back
     to `$1Nxxxx`.
 3f. **Crossing / pin-escape audit (rule 21)** — run
-    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24/25/26/27).
+    `scripts/audit_crossings.py text_dump.json --pins pins.json --geom geom.json` (rules 1/21/23/24/25/26/27/28/29).
     Require `pin_escape_cross = 0` and `near_endpoints = 0`. Any foreign-net wire within
     5 px of a connected pin means a part sits on the wrong side of a trunk: move the part
     to the side its net occupies (e.g. below a bridge) and rewire before re-checking.
@@ -604,11 +634,11 @@ reversible only if you kept the snapshot.
   wire ends, power net labels and floating (NC) pins.
 - `scripts/audit_islands.py` — rules 18/19 audit: same-zone duplicate signal NetLabels (visual
   islands) and NetFlag glyph/name occlusion or crowding of component bodies.
-- `scripts/audit_crossings.py` — rules 1/21/23/24/25/26/27 audit: wire over symbol body and foreign-net wire intruding into a component's
+- `scripts/audit_crossings.py` — rules 1/21/23/24/25/26/27/28/29 audit: wire over symbol body and foreign-net wire intruding into a component's
   pin-escape corridor (≤ 5 px from a connected pin), near wire endpoints, and cross-net
   intersections reported for human review with `nearest_anchor`, `BRANCH_SWAP_HINT`,
   `TRUNK_DETOUR_HINT` and `UPSTREAM_PLACE_HINT`.
-- `scripts/audit_all_rules.py` — one-shot 27-rule checklist: combines the six audits above with
+- `scripts/audit_all_rules.py` — one-shot 29-rule checklist: combines the six audits above with
   orthogonality, parallel-pitch, wire-span, label-orientation and NC-annotation checks, and marks
   visual-only rules as `PASS(visual)` with measurable evidence.
 - `scripts/sync_wires.py` — rebuild canonical connected Wire `line` polylines from the
@@ -628,8 +658,8 @@ python scripts/audit_topology.py text_dump.json                       # rules 14
 python scripts/audit_power_flags.py text_dump.json                    # rule 16 power/GND symbols
 python scripts/audit_connectivity.py text_dump.json geom.json --pins pins.json  # rule 17 direct connection
 python scripts/audit_islands.py text_dump.json geom.json --clearance 5          # rules 18/19 islands + flag glyph
-python scripts/audit_crossings.py audit_text.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26/27 body, lead, crossing & placement hints
-python scripts/audit_all_rules.py --dump audit_text.json --geom geom.json --pins pins.json  # all 27 rules checklist
+python scripts/audit_crossings.py audit_text.json --pins pins.json --geom geom.json  # rules 1/21/23/24/25/26/27/28/29 body, lead, crossing & placement hints
+python scripts/audit_all_rules.py --dump audit_text.json --geom geom.json --pins pins.json  # all 29 rules checklist
 python scripts/route_schematic.py geom.json nets_truth.json plan.json -o route.json
 python scripts/merge_wires.py route.json merged.json --pins geom.json --nets nets_truth.json
 python scripts/verify_netlist.py nets_truth.json netlist_now.json   # {REF: {pin: net}}

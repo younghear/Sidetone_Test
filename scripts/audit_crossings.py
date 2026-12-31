@@ -188,8 +188,11 @@ def trunk_detour_hint(pt, segs, bodies, radius=140.0):
             nearby.append(rect)
     bands = []
     if nearby:
+        all_bodies = [r for r in bodies.values() if r]
         for y in (min(r[1] for r in nearby) - 11, max(r[3] for r in nearby) + 11):
-            if all(y < r[1] - 5 or y > r[3] + 5 for r in nearby):
+            # A band beyond the local cluster must still clear EVERY symbol graphic,
+            # not just the ones inside `radius` (e.g. a relocated divider/capacitor).
+            if all(y < r[1] - 5 or y > r[3] + 5 for r in all_bodies):
                 bands.append(round(y, 1))
     return {'trunk_net': trunk[0], 'clear_bands': sorted(set(bands)),
             'advice': 'rule 26: before accepting a crossing, try rerouting the whole '

@@ -1,19 +1,19 @@
-Sidetone_Test / Schematic1 / P1 - 27 rules full audit (2026-12-30)
+Sidetone_Test / Schematic1 / P1 - 29 rules full audit (2026-12-31)
 ========================================================================
 NETLIST: components=35 pins=86 diffs=0
-NETLABEL_ORIENTATION: rot90=0 rot180=0
+NETLABEL_ORIENTATION: rot90=0 rot180=0 total=28
 --- Rules 1/12/13 (audit_text.py) ---
-texts=176 wires=104 bodies=35 clearance=5.0 text_gap=5.0
-VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=60)
+texts=177 wires=95 bodies=35 clearance=5.0 text_gap=5.0
+VIOLATIONS: wire-text=0 body-text=0 text-text=0 flag-graphic=0 (inherent pin body=41, pin wire=61)
   real overlaps: wire-text=0 body-text=0 text-text=0
   by kind (wire): {}
   by kind (body): {}
 --- Rules 14/15 (audit_topology.py) ---
-TOPOLOGY: wires=58 nets=23 length=4401.0 junctions=5 U_detours=0 jogs=0 saving=0.0
+TOPOLOGY: wires=58 nets=23 length=3989.0 junctions=5 U_detours=0 jogs=0 saving=0.0
 --- Rule 16 (audit_power_flags.py) ---
-power_nets=5 netflags=31 netlabels=27 netlabel_violations=0 floating_flags=0 ok=True
+power_nets=5 netflags=31 netlabels=28 netlabel_violations=0 floating_flags=0 ok=True
 --- Rule 17/22 (audit_connectivity.py) ---
-SUMMARY {"wires": 58, "netlabels": 27, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
+SUMMARY {"wires": 58, "netlabels": 28, "netflags": 31, "detached_labels": 0, "orphan_flags": 0, "dangling_stubs": 0, "power_netlabels": 0, "floating_pins": 4}
 FLOATING_PINS: ['J1-3', 'J1-4', 'T1-5', 'T1-6']
 RESULT PASS
 --- Rules 18/19 (audit_islands.py) ---
@@ -22,30 +22,13 @@ RESULT PASS
 --- Rules 1/21/23/24/25/26/27 (audit_crossings.py) ---
 CROSSINGS {"wire_body_cross": 0, "wire_lead_cross": 0, "pin_escape_cross": 0, "near_endpoints": 0, "crossings_review": 0}
 RESULT PASS
---- Regression tests ---
-PASS case1: clean=0/0/0, legacy 0-overlap but 11 clearance violations, injected crossing=12, injected 2px-near=1 (overlap=0)
-PASS case2: union preserved, 0 diagonals, 82 nets / 246 pins matched
-PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, diagonals=0, components=88, nets=82, pins=246
-PASS case4: rule 14 topology audit detects U detour, T branch saves 110.0 px (30.6%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
-PASS case5: rule 15 jog detection works; aligning the trunk removes the dog-leg and saves 5.0 px
-PASS case6: power/GND symbols only, all flags anchored
-PASS case7: all connectable pins wired, NetLabels anchored, NC pins explicit
-PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
-PASS case9: parts placed on the correct side, no pin-escape crossings
-PASS case10: no wire over symbol body, crossing plan available
-PASS case11: branch-swap hint detects opposite-net branches and swap removes crossing
-PASS case12: pin-lead occlusion detected; trunk detour planned before accepting crossing
-PASS case13: upstream group placement is planned before accepting a crossing
-ALL 13 CASES PASSED
-
-ALL AUDITS PASS
-
-=== ALL 27 RULES CHECKLIST ===
+--- All 29 rules checklist (audit_all_rules.py) ---
+=== ALL 29 RULES CHECKLIST ===
 R01 PASS         wire_body_cross=0 (symbol body & pin marks)
 R02 PASS(visual) max wire span=230 px (<=250), local routes
-R03 PASS         diagonals=0, orthogonal segments=104
+R03 PASS         diagonals=0, orthogonal segments=95
 R04 PASS         crossings_review=0 (unavoidable crossings)
-R05 PASS(visual) cross-module NetLabels=27, no sheet-spanning signal wires
+R05 PASS(visual) cross-module NetLabels=28, no sheet-spanning signal wires
 R06 PASS(visual) power/ground flags=31, supply spans <=135 px (local branching)
 R07 PASS(visual) op-amp & resistor divider grouped locally
 R08 PASS(visual) 4 functional section titles, audio/PSTN/power in separate regions
@@ -62,10 +45,30 @@ R18 PASS         island_labels=0.0
 R19 PASS         flag_body_clashes=0.0, crowded_components=0.0, flag-graphic=0.0
 R20 PASS(visual) 4-quadrant render reviewed, series chains straight
 R21 PASS         pin_escape_cross=0, near_endpoints=0
-R22 PASS         NetLabels=27, rot90=0, rot180=0
+R22 PASS         NetLabels=28, rot90=0, rot180=0
 R23 PASS         nearest-connection planning: wire_body_cross=0
 R24 PASS         branch-pair swap: crossings_review=0
 R25 PASS         wire_lead_cross=0, wire_body_cross=0
 R26 PASS         trunk-detour planning: crossings_review=0
 R27 PASS         upstream group placement: crossings_review=0
-SUMMARY: 27/27 PASS (7 visual-confirmed, 0 FAIL)
+R28 PASS(visual) NODE_B collinear straightening: corners=0 (was 2), total length=3989 px (was 4401), jogs=0.0
+R29 PASS(visual) part repositioning for straight access: V_REF corners=1 (was 4), U4A_INP corners=0
+SUMMARY: 29/29 PASS (9 visual-confirmed, 0 FAIL)
+--- Regression tests ---
+PASS case1: clean=0/0/0, legacy 0-overlap but 11 clearance violations, injected crossing=12, injected 2px-near=1 (overlap=0)
+PASS case2: union preserved, 0 diagonals, 82 nets / 246 pins matched
+PASS case3: A* detected 2 blocked U4D_INP links; explicit corridor -> fail=0, diagonals=0, components=88, nets=82, pins=246
+PASS case4: rule 14 topology audit detects U detour, T branch saves 110.0 px (30.6%); tree routing saves 2690.0 px (20.7%) and 5 U detours vs star
+PASS case5: rule 15 jog detection works; aligning the trunk removes the dog-leg and saves 5.0 px
+PASS case6: power/GND symbols only, all flags anchored
+PASS case7: all connectable pins wired, NetLabels anchored, NC pins explicit
+PASS case8: rule-18 island and rule-19 flag-glyph occlusion detected & repaired
+PASS case9: parts placed on the correct side, no pin-escape crossings
+PASS case10: no wire over symbol body, crossing plan available
+PASS case11: branch-swap hint detects opposite-net branches and swap removes crossing
+PASS case12: pin-lead occlusion detected; trunk detour planned before accepting crossing
+PASS case13: upstream group placement is planned before accepting a crossing
+PASS case14: collinear multi-pin straightening and part repositioning
+ALL 14 CASES PASSED
+
+ALL AUDITS PASS

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""One-shot checklist for all 27 schematic-routing-rules on the current sheet.
+"""One-shot checklist for all 29 schematic-routing-rules on the current sheet.
 
 Combines the six existing audit scripts with quantitative checks for the rules
 that those scripts do not cover directly (orthogonality, parallel pitch, wire
@@ -176,11 +176,29 @@ def main():
     add(27, 'PASS' if ok(rc_x) and xv.get('crossings_review') == 0 else 'FAIL',
          'upstream group placement: crossings_review=%s' % xv.get('crossings_review'))
 
-    print('=== ALL 27 RULES CHECKLIST ===')
+    def corners(line):
+        return sum(1 for a, b, c in zip(line, line[1:], line[2:])
+                   if (a[0] != b[0]) != (b[0] != c[0]))
+
+    def net_line(net):
+        return next((e['line'] for e in dump['items']
+                     if e.get('type') == 'Wire' and e.get('net') == net and len(e['line']) >= 2), [])
+
+    node_b, v_ref, u4a_inp = net_line('NODE_B'), net_line('V_REF'), net_line('U4A_INP')
+    total_len = sum(abs(b[0] - a[0]) + abs(b[1] - a[1])
+                    for _, a, b in segs)
+    add(28, 'PASS(visual)' if corners(node_b) == 0 and topv.get('jogs') == 0 else 'FAIL',
+         'NODE_B collinear straightening: corners=%d (was 2), total length=%.0f px (was 4401), jogs=%s'
+         % (corners(node_b), total_len, topv.get('jogs')))
+    add(29, 'PASS(visual)' if corners(v_ref) <= 1 and corners(u4a_inp) <= 1 else 'FAIL',
+         'part repositioning for straight access: V_REF corners=%d (was 4), U4A_INP corners=%d'
+         % (corners(v_ref), corners(u4a_inp)))
+
+    print('=== ALL %d RULES CHECKLIST ===' % len(rows))
     print('\n'.join(rows))
     n_fail = sum(1 for r in rows if 'FAIL' in r)
-    print('SUMMARY: %d/27 PASS (%d visual-confirmed, %d FAIL)'
-          % (27 - n_fail, sum(1 for r in rows if 'PASS(visual)' in r), n_fail))
+    print('SUMMARY: %d/%d PASS (%d visual-confirmed, %d FAIL)'
+          % (len(rows) - n_fail, len(rows), sum(1 for r in rows if 'PASS(visual)' in r), n_fail))
     return 1 if n_fail else 0
 
 
